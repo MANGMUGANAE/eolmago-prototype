@@ -4,10 +4,12 @@
 // 3단계: 댓글 목록
 // 4단계: 하단 고정 바 (구매하러 가기·담기 ↔ 댓글 입력칸, 피그마 2-2 · 2-4)
 // 데이터는 핫딜 상세 API(api/dealPosts.js 의 getDealPost)에서 받아 온다
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import RankBadge from '../../components/common/RankBadge.jsx'
 import CommentItem from '../../components/common/CommentItem.jsx'
+import MarketPriceSheet from '../../components/hotdeal/MarketPriceSheet.jsx'
+import chevronRight14Icon from '../../assets/icons/chevron-right-14.svg'
 import { createComment, getDealPost, reactToDealPost } from '../../api/dealPosts.js'
 import externalLinkIcon from '../../assets/icons/external-link.svg'
 import sendIcon from '../../assets/icons/send.svg'
@@ -269,6 +271,11 @@ function HotdealDetailPage() {
   const [isPosting, setIsPosting] = useState(false)
   const [commentError, setCommentError] = useState('')
 
+  // 시세확인 바텀시트 (피그마 2-2-3)
+  const [isPriceSheetOpen, setIsPriceSheetOpen] = useState(false)
+  // useCallback: 시트 안에서 닫기 함수를 기준으로 Esc 감지를 다시 걸지 않게 같은 함수를 유지
+  const closePriceSheet = useCallback(() => setIsPriceSheetOpen(false), [])
+
   // 상세 화면에 들어오면 맨 위부터 보이게
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -403,7 +410,19 @@ function HotdealDetailPage() {
         {/* ===== 기본 정보 ===== */}
         {deal.mall && <p className="hotdeal-detail__mall text-label-13-regular">{deal.mall}</p>}
         <h1 className="hotdeal-detail__title text-title-21-bold">{deal.title}</h1>
-        <p className="hotdeal-detail__price text-title-26-bold">{formatNumber(deal.price)}원</p>
+        <div className="hotdeal-detail__price-row">
+          <p className="hotdeal-detail__price text-title-26-bold">{formatNumber(deal.price)}원</p>
+          {/* 다른 쇼핑몰 가격 비교 (피그마 2-2 "Button/시세확인") */}
+          <button
+            type="button"
+            className="hotdeal-detail__price-check"
+            aria-haspopup="dialog"
+            onClick={() => setIsPriceSheetOpen(true)}
+          >
+            시세확인
+            <img src={chevronRight14Icon} alt="" />
+          </button>
+        </div>
 
         {/* ===== 작성자 ===== */}
         {/* TODO: 8-2 상대방 프로필 화면을 만들면 연결 */}
@@ -529,6 +548,16 @@ function HotdealDetailPage() {
           error={commentError}
         />
       </div>
+
+      {/* ===== 시세확인 바텀시트 (열 때마다 새로 불러옴) ===== */}
+      {isPriceSheetOpen && (
+        <MarketPriceSheet
+          dealId={deal.id}
+          productName={deal.title}
+          productPrice={deal.price}
+          onClose={closePriceSheet}
+        />
+      )}
     </div>
   )
 }

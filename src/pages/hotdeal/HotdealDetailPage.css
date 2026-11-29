@@ -125,9 +125,30 @@
   color: var(--gray-900);
 }
 
-.hotdeal-detail__price {
+/* 가격 + 오른쪽 "시세확인 >" (피그마 2-2) */
+.hotdeal-detail__price-row {
   margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hotdeal-detail__price {
   color: var(--gray-900);
+}
+
+/* 14px Regular (토큰에 같은 글꼴 클래스가 없어서 직접 지정) */
+.hotdeal-detail__price-check {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--gray-500);
 }
 
 /* ===== 작성자 ===== */

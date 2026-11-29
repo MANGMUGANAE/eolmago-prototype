@@ -68,6 +68,25 @@ export async function reactToDealPost(id, reaction) {
   }
 }
 
+// 시세 비교: 이 핫딜 상품을 다른 쇼핑몰에서 검색한 결과 (서버가 상품명으로 실시간 검색해서 2~3초 걸림)
+// 돌려주는 값: {
+//   productName, productPrice,              ← 이 핫딜 (비교 기준)
+//   malls: [{ name, searchUrl, products: [{ name, price }] }]
+// }
+// 결과가 없는 쇼핑몰은 products 가 빈 배열 (searchUrl 로 '더보기'만 보여 줌)
+export async function getMarketPrices(dealId) {
+  const data = await apiRequest(`/api/v1/deal-posts/${dealId}/market-prices`)
+  return {
+    productName: data?.productName ?? '',
+    productPrice: data?.productPrice ?? 0,
+    malls: (data?.mallProducts ?? []).map((mall) => ({
+      name: mall.mallName,
+      searchUrl: mall.searchUrl,
+      products: mall.products ?? [],
+    })),
+  }
+}
+
 // 댓글 작성
 // - parentCommentId 를 주면 그 댓글의 대댓글 (대댓글에 다시 답글은 안 됨 → 400)
 // - 내용이 비어 있으면 400

@@ -113,7 +113,7 @@ src/
 | 1-3·1-4 온보딩 | `/onboarding` | 완료 (한 페이지에서 step으로 두 화면 전환, 프로필 설정 "다음"과 연결됨) |
 | 2-1 홈 | `/home` | 완료 (핫딜 목록·카테고리 API 연결. 카테고리 칩·인기·종료 제외·정렬을 서버에 요청, 20개씩 불러오고 맨 아래로 스크롤하면 다음 페이지. 불러오는 중·실패(다시 시도) 표시. 5개마다 광고, 온보딩과 연결됨. 로고·알림 줄은 상단 고정, 검색창·칩·필터는 스크롤한 만큼 같이 밀려 올라가고 내려옴(`useHideOnScroll`), 로고 누르면 맨 위로) |
 
-| 2-2 핫딜 상세 | `/hotdeal/:id` | 완료. 1단계(사진 넘겨보기·기본 정보·작성자), 2단계(본문·구매 링크·도움돼요/별로예요), 3단계(댓글·대댓글 목록), 4단계(하단 고정 바: 구매하러 가기·담기 ↔ 댓글 입력칸) 완료. 상세·추천·댓글 작성 API 연결됨. 불러오는 중·없는 글·실패(다시 시도) 표시. 담기는 바구니 API가 없어 버튼만 있음 |
+| 2-2 핫딜 상세 | `/hotdeal/:id` | 완료. 1단계(사진 넘겨보기·기본 정보·작성자), 2단계(본문·구매 링크·도움돼요/별로예요), 3단계(댓글·대댓글 목록), 4단계(하단 고정 바: 구매하러 가기·담기 ↔ 댓글 입력칸), 2-2-3 시세확인 바텀시트 완료. 상세·추천·댓글 작성·시세 API 연결됨. 불러오는 중·없는 글·실패(다시 시도) 표시. 담기는 바구니 API가 없어 버튼만 있음 |
 
 - 피그마 2-4 "댓글 작성"(2026-11-29 유튜브 방식으로 바뀜)은 별도 화면이 아니라 상세 화면 안에서 동작
   - 뒤로 가기·공유·더보기 줄은 항상 화면 맨 위에 고정. 사진이 위로 지나가면 흰 배경
@@ -136,6 +136,8 @@ src/
 - 홈: 핫딜 목록·카테고리는 연결 완료 (`api/dealPosts.js`의 `getDealPosts`, `getCategories`). 남은 것: 광고 데이터(API 없음)
   - "인기" 칩은 서버의 `hotDeal=true`(중수 이상이 올렸고 신뢰도 점수 9 이하인 글)로 임시 연결. 우리 "인기"와 같은 뜻인지, "9 이하"가 맞는지 백엔드 확인 필요
 - 핫딜 상세: 상세 데이터·도움돼요/별로예요는 연결 완료 (`dealPosts.js`의 `getDealPost`, `reactToDealPost`). 가짜 데이터(`mocks/`)는 삭제함
+  - 시세확인 연결 완료 (`GET /api/v1/deal-posts/{id}/market-prices`, `dealPosts.js`의 `getMarketPrices`, 2026-11-29). 서버가 상품명으로 다른 쇼핑몰을 실시간 검색해서 2~3초 걸림. 쇼핑몰은 글마다 다름(11번가·롯데ON·알리익스프레스 등), 쇼핑몰당 최대 3개. 결과 없는 쇼핑몰은 '더보기' 링크만. 상품별 링크는 없음
+  - 핫딜보다 싼 곳이 나와도 강조 표시는 없음 (피그마에 없음, 필요하면 팀에서 정할 것)
   - **팀 결정 (2026-11-28): 도움돼요/별로예요는 서버 규칙을 따른다.** 같은 버튼을 다시 누르면 취소(`NONE`), 다른 버튼을 누르면 그쪽으로 바뀜. 처음 선택 상태는 상세의 `userInfo.reactionType`(나의 반응)
   - 댓글 작성 연결 완료 (`dealPosts.js`의 `createComment`, 하단 입력칸)
   - 남은 것: 대댓글 달기(API 있음, 피그마에 "답글 달기" 화면 없음), 내 댓글 삭제(API 있음, 하지만 댓글이 내 것인지 알 수 있는 값이 응답에 없음 → 백엔드에 `isMine` 등 요청 필요), 담기(바구니 API 없음)
@@ -168,19 +170,23 @@ src/
 - 핫딜 상세 대댓글: 댓글 아래에 42px 들여 써서 보여 줌 (피그마에 없어서 임의로 정함)
 - 핫딜 상세 하단 바: 구매 링크 없는 글의 회색 "구매 링크가 없어요" 버튼, 빈 칸일 때 회색 보내기 버튼, 등록 실패 빨간 안내, 위쪽 입력칸 모양 버튼에 남은 쓰다 만 글의 진한 글자색은 피그마에 없어서 임의로 정함
 - 핫딜 상세 위쪽 줄: 사진 위에서는 아이콘 뒤에 반투명 흰 동그라미 (사진에 묻히지 않게, 피그마에 없음)
+- 시세확인 바텀시트: "다른 쇼핑몰 가격을 찾고 있어요"(불러오는 중), "비교할 상품을 찾지 못했어요", 실패 + "다시 시도", 시트가 아래에서 올라오는 움직임(0.2초)은 피그마에 없어서 임의로 정함. 쇼핑몰이 많으면 시트 높이는 화면의 80%까지, 안에서 스크롤
 - 작성자·댓글 프로필 사진: 사진이 있으면 기본 그림과 같은 크기의 동그라미로 보여 줌
 - 핫딜 상세 댓글이 없을 때 "아직 댓글이 없어요"(회색 글자)는 피그마에 없어서 임의로 정함
 
 ## 공통 부품 사용법
 
-- `RankBadge`: `<RankBadge rank="novice" size="S" />`
+- `RankBadge`: `<RankBadge rank="BEGINNER" size="S" />`
   - rank: 서버 값 그대로 `STARTER`(입문) · `BEGINNER`(초수) · `INTERMEDIATE`(중수) · `EXPERT`(고수) · `MASTER`(9단). ⚠️ `BEGINNER`는 '초수'
   - size: `M`(진행도·마이용, 기본값) · `S`(피드·댓글용)
 - `HotdealCard` (`components/hotdeal/`): `<HotdealCard deal={deal} />`
   - deal: `{ id, mall, title, price, commentCount, authorRank, likeCount, viewCount, timeAgo, isEnded, thumbnailUrl }` (숫자는 콤마 없이 넘기면 카드가 `25,400`처럼 표시). 서버 응답은 `dealPosts.js`의 `toHotdealCard`가 이 모양으로 바꿔 줌
   - 카드를 누르면 `/hotdeal/{id}` 상세 화면으로 이동
-  - 작성자 등급이 `expert`(고수)면 주황, `master`(9단)면 노랑으로 강조. `isEnded`면 등급과 상관없이 종료 모양(흐림)
+  - 작성자 등급이 `EXPERT`(고수)면 주황, `MASTER`(9단)면 노랑으로 강조. `isEnded`면 등급과 상관없이 종료 모양(흐림)
   - 종료 모양은 피그마 Components의 Deal Item이 아니라 2-1 홈 화면 기준(썸네일 투명도 45%, 아래 정보 줄 60%)
+- `MarketPriceSheet` (`components/hotdeal/`): `{isOpen && <MarketPriceSheet dealId={id} productName={title} productPrice={price} onClose={close} />}`
+  - 시세확인 바텀시트 (피그마 2-2-3). 화면에 나타날 때마다 시세 API를 새로 부름. 어두운 배경·Esc로 닫힘, 열려 있는 동안 뒤 화면 스크롤 막음
+  - `onClose`는 `useCallback`으로 감싸서 넘길 것 (바뀔 때마다 Esc 감지를 다시 걸지 않게)
 - `CommentItem` (`components/common/`): `<CommentItem comment={comment} />`
   - comment: `{ authorName, authorRank, authorImageUrl, timeAgo, content }` (`authorImageUrl`이 없으면 기본 프로필 그림). 핫딜 상세 댓글에 사용, 짠돌이들 글 상세(5-2, 5-5)에서도 재사용 예정
 - `BottomTabBar` (`components/common/`): `<BottomTabBar />`
