@@ -1,14 +1,15 @@
 // 2-1 홈 화면
-import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import HotdealCard from '../../components/hotdeal/HotdealCard.jsx'
 import BottomTabBar from '../../components/common/BottomTabBar.jsx'
-import { getCategories, getDealPosts } from '../../api/dealPosts.js'
+import { ExcludeEndedCheckbox, SortDropdown } from '../../components/hotdeal/DealListFilters.jsx'
+import { getCategories } from '../../api/dealPosts.js'
+import { useDealPostList } from '../../hooks/useDealPostList.js'
 import bellIcon from '../../assets/icons/bell.svg'
 import notificationDot from '../../assets/home/notification-dot.svg'
 import searchIcon from '../../assets/icons/search.svg'
 import flameIcon from '../../assets/icons/flame.svg'
-import chevronDownIcon from '../../assets/icons/chevron-down.svg'
 import chevronRightIcon from '../../assets/icons/chevron-right.svg'
 import adPlaceholder from '../../assets/home/ad-placeholder.svg'
 import './HomePage.css'
@@ -45,12 +46,7 @@ function useHideOnScroll() {
   return ref
 }
 
-// ===== 정렬 (값은 서버 sortType 그대로) =====
-const SORT_OPTIONS = [
-  { value: 'latest', label: '최신순' },
-  { value: 'price', label: '가격순' }, // 싼 것부터
-  { value: 'grade', label: '등급순' }, // 높은 등급부터
-]
+// ===== 목록 조건 =====
 
 // 선택한 칩·종료 제외·정렬 → 핫딜 목록 API 조건
 // selectedCategory: ALL | POPULAR | 카테고리 번호
@@ -62,77 +58,6 @@ function toDealQuery(selectedCategory, excludeEnded, sortOption) {
     excludeEnded,
     sortType: sortOption,
   }
-}
-
-// 정렬 버튼 + 드롭다운 메뉴 (피그마 2-1-3 "Dropdown/정렬")
-function SortDropdown({ value, onChange }) {
-  const [isOpen, setIsOpen] = useState(false)
-  const wrapRef = useRef(null)
-  const selected = SORT_OPTIONS.find((option) => option.value === value)
-
-  // 메뉴가 열려 있을 때만: 바깥을 누르거나 Esc 를 누르면 닫기
-  useEffect(() => {
-    if (!isOpen) return
-
-    const handlePointerDown = (event) => {
-      if (!wrapRef.current.contains(event.target)) setIsOpen(false)
-    }
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setIsOpen(false)
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen])
-
-  const handleSelect = (optionValue) => {
-    onChange(optionValue)
-    setIsOpen(false)
-  }
-
-  return (
-    <div className="home__sort-wrap" ref={wrapRef}>
-      <button
-        type="button"
-        className="home__sort"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {selected.label}
-        <span className="home__sort-icon">
-          <img src={chevronDownIcon} alt="" />
-        </span>
-      </button>
-
-      {isOpen && (
-        <ul className="home__sort-menu" role="listbox" aria-label="정렬">
-          {SORT_OPTIONS.map((option) => {
-            const isSelected = option.value === value
-            return (
-              <li key={option.value} role="option" aria-selected={isSelected}>
-                <button
-                  type="button"
-                  className={
-                    isSelected
-                      ? 'home__sort-option home__sort-option--selected text-label-14-bold'
-                      : 'home__sort-option text-label-14-medium'
-                  }
-                  onClick={() => handleSelect(option.value)}
-                >
-                  {option.label}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
 }
 
 function CategoryChip({ label, isPopular = false, isSelected, onSelect }) {
@@ -185,24 +110,9 @@ function HomePage() {
   const [sortOption, setSortOption] = useState('latest')
   const toolbarRef = useHideOnScroll()
 
-  // 불러온 핫딜 목록. key 는 어떤 조건으로 불러온 목록인지 표시
-  // → 조건(filterKey)이 바뀌었는데 key 가 아직 예전 값이면 "불러오는 중"
-  const [list, setList] = useState({ key: null, deals: [], page: 0, hasNext: false, error: null })
-  const [isLoadingMore, setIsLoadingMore] = useState(false)
-  const [retryCount, setRetryCount] = useState(0) // "다시 시도"를 누르면 1 증가 → 다시 불러옴
-  const moreRef = useRef(null) // 목록 맨 아래 표시: 화면에 보이면 다음 페이지를 불러옴
-
-  const filterKey = `${selectedCategory}|${excludeEnded}|${sortOption}`
-  const isLoading = list.key !== filterKey
-
-  // 로그인이 풀렸으면(401) 로그인 화면으로
-  const handleApiError = (error) => {
-    if (error.status === 401) {
-      navigate('/login', { replace: true })
-      return true
-    }
-    return false
-  }
+  // 핫딜 목록 (조건이 바뀌면 첫 페이지부터 다시, 맨 아래로 스크롤하면 다음 페이지)
+  const { deals, isLoading, error, hasNext, isLoadingMore, moreRef, retry } =
+    useDealPostList(toDealQuery(selectedCategory, excludeEnded, sortOption))
 
   // 카테고리 칩: 화면에 처음 들어올 때 한 번 불러옴 (실패하면 전체·인기 칩만 보임)
   useEffect(() => {
@@ -217,84 +127,12 @@ function HomePage() {
     }
   }, [])
 
-  // 조건이 바뀌면 첫 페이지부터 다시 불러옴
-  // ignore: 응답이 오기 전에 조건이 또 바뀌면 늦게 온 예전 응답은 버린다
-  useEffect(() => {
-    let ignore = false
-    const key = `${selectedCategory}|${excludeEnded}|${sortOption}`
-
-    getDealPosts({ ...toDealQuery(selectedCategory, excludeEnded, sortOption), page: 0 })
-      .then((result) => {
-        if (ignore) return
-        setList({ key, deals: result.deals, page: result.page, hasNext: result.hasNext, error: null })
-      })
-      .catch((error) => {
-        if (ignore) return
-        if (error.status === 401) {
-          navigate('/login', { replace: true })
-          return
-        }
-        setList({ key, deals: [], page: 0, hasNext: false, error })
-      })
-
-    return () => {
-      ignore = true
-    }
-  }, [selectedCategory, excludeEnded, sortOption, retryCount, navigate])
-
-  // 다음 페이지 불러와서 뒤에 이어 붙이기
-  const loadMore = async () => {
-    if (isLoading || isLoadingMore || !list.hasNext) return
-    const key = list.key
-    setIsLoadingMore(true)
-    try {
-      const result = await getDealPosts({
-        ...toDealQuery(selectedCategory, excludeEnded, sortOption),
-        page: list.page + 1,
-      })
-      // 그사이 조건이 바뀌었으면 버림
-      setList((prev) =>
-        prev.key === key
-          ? { ...prev, deals: [...prev.deals, ...result.deals], page: result.page, hasNext: result.hasNext }
-          : prev,
-      )
-    } catch (error) {
-      // 다음 페이지 실패는 조용히 넘어감 (스크롤하면 다시 시도)
-      handleApiError(error)
-    } finally {
-      setIsLoadingMore(false)
-    }
-  }
-
-  // 목록 맨 아래가 화면에 보이면 다음 페이지 불러오기
-  const onReachEnd = useEffectEvent(() => {
-    loadMore()
-  })
-
-  useEffect(() => {
-    const element = moreRef.current
-    if (!element) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) onReachEnd()
-      },
-      { rootMargin: '200px' }, // 맨 아래 200px 전부터 미리 불러옴
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [list.key, list.hasNext])
-
-  const handleRetry = () => {
-    setList((prev) => ({ ...prev, key: null }))
-    setRetryCount((count) => count + 1)
-  }
-
   const handleSearch = (event) => {
     event.preventDefault() // 폼 기본 동작(페이지 새로고침) 막기
-    // TODO: 2-6 검색 결과 화면을 만들면 searchKeyword 로 이동 (목록 API 의 keyword 사용)
+    const keyword = searchKeyword.trim()
+    if (!keyword) return
+    navigate(`/search?q=${encodeURIComponent(keyword)}`)
   }
-
-  const deals = isLoading ? [] : list.deals
 
   // 이미 홈이라 주소는 그대로고, 맨 위로 부드럽게 올라감
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -355,16 +193,8 @@ function HomePage() {
           ))}
         </nav>
 
-        <div className="home__filter text-label-13-medium">
-          <label className="home__exclude-ended">
-            <input
-              type="checkbox"
-              checked={excludeEnded}
-              onChange={(event) => setExcludeEnded(event.target.checked)}
-            />
-            <span className="home__checkbox" aria-hidden="true" />
-            종료 제외
-          </label>
+        <div className="home__filter">
+          <ExcludeEndedCheckbox checked={excludeEnded} onChange={setExcludeEnded} />
           <SortDropdown value={sortOption} onChange={setSortOption} />
         </div>
       </div>
@@ -396,21 +226,21 @@ function HomePage() {
         </p>
       )}
 
-      {!isLoading && list.error && (
+      {!isLoading && error && (
         <div className="home__empty home__error text-body-15-regular" role="alert">
           <p>핫딜을 불러오지 못했어요</p>
-          <button type="button" className="home__retry text-label-14-medium" onClick={handleRetry}>
+          <button type="button" className="home__retry text-label-14-medium" onClick={retry}>
             다시 시도
           </button>
         </div>
       )}
 
-      {!isLoading && !list.error && deals.length === 0 && (
+      {!isLoading && !error && deals.length === 0 && (
         <p className="home__empty text-body-15-regular">조건에 맞는 핫딜이 없어요</p>
       )}
 
       {/* 다음 페이지가 있을 때만: 이 표시가 화면에 보이면 더 불러옴 */}
-      {!isLoading && list.hasNext && (
+      {hasNext && (
         <div ref={moreRef} className="home__more text-label-13-medium" aria-hidden="true">
           {isLoadingMore ? '더 불러오는 중…' : ''}
         </div>

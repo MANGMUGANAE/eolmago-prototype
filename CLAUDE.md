@@ -57,15 +57,16 @@
 src/
 ├── pages/        화면 하나 = 파일 하나 (XxxPage.jsx + XxxPage.css), 피그마 번호별 폴더
 │   ├── auth/     1. 시작: 스플래시, 로그인, 프로필 설정, 온보딩
-│   ├── home/     2. 홈
+│   ├── home/     2. 홈, 2-6 검색 결과
 │   └── hotdeal/  2-2 핫딜 상세 …
 ├── components/
 │   ├── common/   여러 영역에서 같이 쓰는 부품 (LogoMark, LogoAppIcon, RankBadge, BottomTabBar, CommentItem …)
-│   └── hotdeal/  핫딜 영역 부품 (HotdealCard …)
+│   └── hotdeal/  핫딜 영역 부품 (HotdealCard, DealListFilters, MarketPriceSheet …)
+├── hooks/        화면 여러 곳에서 쓰는 훅 (useDealPostList: 핫딜 목록 페이지 단위 불러오기)
 ├── styles/
 │   └── tokens.css  피그마 Foundations의 색상 변수·글꼴 클래스
 ├── assets/       피그마에서 받은 SVG (logo/, icons/, profile/ …)
-├── api/          백엔드 API 호출 (client.js 공통 함수, auth.js 로그인·토큰, users.js 회원 …)
+├── api/          백엔드 API 호출 (client.js 공통 함수, auth.js 로그인·토큰, users.js 회원, dealPosts.js 핫딜, alerts.js 알림 설정 …)
 ├── utils/        화면 여러 곳에서 쓰는 계산 함수 (time.js: '23분 전' 표시)
 ├── App.jsx       라우터: 주소(URL) → 화면 연결
 ├── main.jsx      시작점 (BrowserRouter, tokens.css 적용)
@@ -112,6 +113,7 @@ src/
 | 1-2-2 프로필 설정 | `/profile-setup` | 완료 (닉네임 검사·사진 미리보기 동작. "다음"을 누르면 회원가입 API로 저장 후 `/onboarding`) |
 | 1-3·1-4 온보딩 | `/onboarding` | 완료 (한 페이지에서 step으로 두 화면 전환, 프로필 설정 "다음"과 연결됨) |
 | 2-1 홈 | `/home` | 완료 (핫딜 목록·카테고리 API 연결. 카테고리 칩·인기·종료 제외·정렬을 서버에 요청, 20개씩 불러오고 맨 아래로 스크롤하면 다음 페이지. 불러오는 중·실패(다시 시도) 표시. 5개마다 광고, 온보딩과 연결됨. 로고·알림 줄은 상단 고정, 검색창·칩·필터는 스크롤한 만큼 같이 밀려 올라가고 내려옴(`useHideOnScroll`), 로고 누르면 맨 위로) |
+| 2-6 검색 결과 | `/search?q=검색어` | 완료 (홈 검색창 Enter로 이동. 목록 API의 `keyword`로 검색, 제목 속 검색어 초록 굵은 글씨, "핫딜 N"은 서버 `totalElements`. 종료 제외·정렬·다음 페이지는 홈과 같은 부품. 위쪽 검색창에서 다시 검색하면 주소만 바뀜(기록 안 쌓임, 뒤로 가기는 바로 이전 화면). 키워드 알림 받기/끄기는 알림 설정 API 연결) |
 
 | 2-2 핫딜 상세 | `/hotdeal/:id` | 완료. 1단계(사진 넘겨보기·기본 정보·작성자), 2단계(본문·구매 링크·도움돼요/별로예요), 3단계(댓글·대댓글 목록), 4단계(하단 고정 바: 구매하러 가기·담기 ↔ 댓글 입력칸), 2-2-3 시세확인 바텀시트 완료. 상세·추천·댓글 작성·시세 API 연결됨. 불러오는 중·없는 글·실패(다시 시도) 표시. 담기는 바구니 API가 없어 버튼만 있음 |
 
@@ -123,7 +125,7 @@ src/
   - 댓글을 보내면 입력칸을 비우고 닫은 뒤 상세를 다시 불러와 새 댓글을 보여 줌
   - 예전 방식(스크롤해서 댓글이 보이면 하단이 입력칸으로 바뀜)은 댓글이 없거나 화면이 커서 스크롤이 안 되면 입력칸을 열 수 없는 문제가 있어서 바꿈
 
-화면 흐름: 스플래시 → 로그인 → (신규 회원) 프로필 설정 → 온보딩 → 홈 / (기존 회원) 홈 → 핫딜 카드 → 핫딜 상세
+화면 흐름: 스플래시 → 로그인 → (신규 회원) 프로필 설정 → 온보딩 → 홈 / (기존 회원) 홈 → 핫딜 카드 → 핫딜 상세 / 홈 검색창 → 검색 결과 → 핫딜 상세
 
 참고: 피그마에 2-3, 2-5 화면은 없음 (번호만 비어 있음)
 
@@ -134,6 +136,9 @@ src/
 - 로그인 실패 처리: 지금은 토큰 없이 돌아오면 `/login`으로 보내기만 함. 실패할 때 백엔드가 어떤 주소·값으로 돌려보내는지 확인 필요
 - 프로필 설정: 닉네임 중복 확인(API 없음, 서버도 중복을 막지 않음). 프로필 저장은 연결 완료 (`users.js`의 `signup`)
 - 홈: 핫딜 목록·카테고리는 연결 완료 (`api/dealPosts.js`의 `getDealPosts`, `getCategories`). 남은 것: 광고 데이터(API 없음)
+- 검색 결과: 목록 API `keyword` 연결 완료. 키워드 알림은 `api/alerts.js` (`getAlerts`, `createKeywordAlert`, `deleteAlert`)
+  - 서버가 같은 키워드 중복 등록을 막지 않아서, 화면에서 이미 켜져 있으면 다시 등록하지 않음. 끌 때는 같은 키워드 알림을 모두 지움
+  - 등록 응답에 `alertId`가 없어서 등록 뒤 `getAlerts`를 한 번 더 부름
   - "인기" 칩은 서버의 `hotDeal=true`(중수 이상이 올렸고 신뢰도 점수 9 이하인 글)로 임시 연결. 우리 "인기"와 같은 뜻인지, "9 이하"가 맞는지 백엔드 확인 필요
 - 핫딜 상세: 상세 데이터·도움돼요/별로예요는 연결 완료 (`dealPosts.js`의 `getDealPost`, `reactToDealPost`). 가짜 데이터(`mocks/`)는 삭제함
   - 시세확인 연결 완료 (`GET /api/v1/deal-posts/{id}/market-prices`, `dealPosts.js`의 `getMarketPrices`, 2026-11-29). 서버가 상품명으로 다른 쇼핑몰을 실시간 검색해서 2~3초 걸림. 쇼핑몰은 글마다 다름(11번가·롯데ON·알리익스프레스 등), 쇼핑몰당 최대 3개. 결과 없는 쇼핑몰은 '더보기' 링크만. 상품별 링크는 없음
@@ -145,7 +150,6 @@ src/
 
 화면이 아직 없어서 미룬 연결:
 
-- 홈 검색창: 입력은 됨. Enter(검색) → 2-6 검색 결과 화면으로 이동은 미구현
 - 홈 알림 종 → 2-7 알림
 - 핫딜 상세: 공유 버튼 / 더보기(⋯) → 3-1 더보기 메뉴 / 작성자 줄 → 8-2 상대방 프로필
 - 글쓰기 메뉴: 핫딜 공유 → 4-1 핫딜 공유 / 자유게시판 → 5-6 자유 글쓰기 (지금은 누르면 메뉴만 닫힘)
@@ -171,6 +175,7 @@ src/
 - 핫딜 상세 하단 바: 구매 링크 없는 글의 회색 "구매 링크가 없어요" 버튼, 빈 칸일 때 회색 보내기 버튼, 등록 실패 빨간 안내, 위쪽 입력칸 모양 버튼에 남은 쓰다 만 글의 진한 글자색은 피그마에 없어서 임의로 정함
 - 핫딜 상세 위쪽 줄: 사진 위에서는 아이콘 뒤에 반투명 흰 동그라미 (사진에 묻히지 않게, 피그마에 없음)
 - 시세확인 바텀시트: "다른 쇼핑몰 가격을 찾고 있어요"(불러오는 중), "비교할 상품을 찾지 못했어요", 실패 + "다시 시도", 시트가 아래에서 올라오는 움직임(0.2초)은 피그마에 없어서 임의로 정함. 쇼핑몰이 많으면 시트 높이는 화면의 80%까지, 안에서 스크롤
+- 검색 결과: 키워드 알림을 켠 모양(초록 테두리·글자·종 + "알림 받는 중"), "검색하는 중이에요", "'검색어'에 맞는 핫딜이 없어요", 실패 + "다시 시도", 검색어 없이 들어왔을 때 "찾고 싶은 상품을 검색해 보세요", 검색창 입력 중 회색 테두리는 피그마에 없어서 임의로 정함. 검색 결과에는 광고를 넣지 않음 (피그마 2-6에 없음)
 - 작성자·댓글 프로필 사진: 사진이 있으면 기본 그림과 같은 크기의 동그라미로 보여 줌
 - 핫딜 상세 댓글이 없을 때 "아직 댓글이 없어요"(회색 글자)는 피그마에 없어서 임의로 정함
 
@@ -184,6 +189,12 @@ src/
   - 카드를 누르면 `/hotdeal/{id}` 상세 화면으로 이동
   - 작성자 등급이 `EXPERT`(고수)면 주황, `MASTER`(9단)면 노랑으로 강조. `isEnded`면 등급과 상관없이 종료 모양(흐림)
   - 종료 모양은 피그마 Components의 Deal Item이 아니라 2-1 홈 화면 기준(썸네일 투명도 45%, 아래 정보 줄 60%)
+  - `highlight="검색어"`를 주면 제목 속 그 글자(대소문자 무시)를 초록 굵은 글씨로 강조 (2-6 검색 결과)
+- `ExcludeEndedCheckbox`, `SortDropdown` (`components/hotdeal/DealListFilters.jsx`): 홈·검색 결과의 "종료 제외"·정렬
+  - `<ExcludeEndedCheckbox checked={excludeEnded} onChange={setExcludeEnded} />`, `<SortDropdown value={sortType} onChange={setSortType} />` (값은 서버 `latest`·`price`·`grade`)
+- `useDealPostList` (`hooks/`): `const { deals, total, isLoading, error, hasNext, isLoadingMore, moreRef, retry } = useDealPostList(조건, { enabled })`
+  - 조건은 `getDealPosts`와 같은 모양. 조건이 바뀌면 첫 페이지부터 다시, `moreRef`를 단 표시가 화면에 보이면 다음 페이지를 이어 붙임. 401이면 `/login`
+  - 결과는 꼭 구조 분해로 받을 것 (`dealList.moreRef`처럼 쓰면 ESLint react-hooks 규칙에 걸림)
 - `MarketPriceSheet` (`components/hotdeal/`): `{isOpen && <MarketPriceSheet dealId={id} productName={title} productPrice={price} onClose={close} />}`
   - 시세확인 바텀시트 (피그마 2-2-3). 화면에 나타날 때마다 시세 API를 새로 부름. 어두운 배경·Esc로 닫힘, 열려 있는 동안 뒤 화면 스크롤 막음
   - `onClose`는 `useCallback`으로 감싸서 넘길 것 (바뀔 때마다 Esc 감지를 다시 걸지 않게)

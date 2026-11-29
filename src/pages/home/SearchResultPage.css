@@ -1,0 +1,240 @@
+/* 2-6 검색 결과 */
+
+.search {
+  min-height: 100svh;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  background: var(--white);
+}
+
+/* ===== 뒤로 가기 + 검색창 (항상 화면 맨 위) ===== */
+
+.search__header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 0 12px;
+  background: var(--white);
+}
+
+.search__back {
+  position: relative;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+}
+
+/* 26px 자리 안 화살표 위치 (상세 화면 뒤로 가기와 같음) */
+.search__back img {
+  position: absolute;
+  left: 7.58px;
+  top: 4.33px;
+  max-width: none;
+}
+
+.search__field {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  border-radius: 12px;
+  background: var(--gray-100);
+}
+
+.search__field:focus-within {
+  outline: 1.5px solid var(--gray-300);
+}
+
+.search__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: text;
+}
+
+/* 돋보기: 20px 자리 가운데 */
+.search__label img {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 2.5px;
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--gray-900);
+}
+
+.search__input::placeholder {
+  color: var(--gray-500);
+  font-weight: 400;
+}
+
+/* 브라우저가 search 입력칸에 자동으로 붙이는 X 버튼 숨김 (피그마 X 버튼을 따로 씀) */
+.search__input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.search__clear {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+}
+
+/* ===== 키워드 알림 ===== */
+
+.search__alert {
+  padding: 6px 20px 14px;
+}
+
+.search__alert-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 14px;
+  background: var(--gray-50);
+}
+
+.search__alert-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* 검색어가 길면 한 줄에서 … 으로 자름 */
+.search__alert-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gray-900);
+}
+
+.search__alert-keyword {
+  color: var(--primary-600);
+}
+
+.search__alert-description {
+  color: var(--gray-500);
+}
+
+.search__alert-toggle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px 7px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--gray-900);
+}
+
+/* 알림을 켠 모양 (피그마에 없어서 임의로 정함) */
+.search__alert-toggle--on {
+  border-color: var(--primary-500);
+  color: var(--primary-600);
+}
+
+.search__alert-toggle:disabled {
+  cursor: default;
+}
+
+/* ===== 8px 회색 구분 띠 ===== */
+
+.search__section-divider {
+  height: 8px;
+  background: var(--gray-100);
+}
+
+/* ===== 핫딜 N · 종료 제외 · 정렬 ===== */
+
+.search__filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 4px;
+}
+
+.search__count {
+  display: flex;
+  gap: 4px;
+  color: var(--gray-900);
+}
+
+.search__count-number {
+  color: var(--primary-500);
+}
+
+.search__filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--gray-700);
+}
+
+/* 피그마: "종료 제외"는 진한 글자, "최신순"은 gray-700 */
+.search__filter-actions .deal-filter__exclude-ended {
+  color: var(--gray-900);
+}
+
+/* ===== 핫딜 목록 ===== */
+
+.search__deals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search__divider {
+  height: 1px;
+  margin: 0 20px;
+  background: var(--gray-100);
+}
+
+/* 안내 문구 (검색 전·불러오는 중·결과 없음·실패, 피그마에 없어서 임의로 정함) */
+.search__message {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--gray-500);
+}
+
+.search__message--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.search__retry {
+  padding: 8px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--gray-700);
+}
+
+/* 다음 페이지 불러오기 표시 (목록 맨 아래) */
+.search__more {
+  min-height: 1px;
+  padding: 12px 20px;
+  text-align: center;
+  color: var(--gray-500);
+}

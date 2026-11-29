@@ -64,6 +64,13 @@
   color: var(--gray-900);
 }
 
+/* 검색어 강조 (피그마 2-6: Bold + primary/600) */
+.hotdeal-card__highlight {
+  font-weight: 700;
+  color: var(--primary-600);
+  background: none;
+}
+
 .hotdeal-card__comments {
   flex-shrink: 0;
   display: flex;
@@ -128,6 +135,7 @@
 }
 
 .hotdeal-card--ended .hotdeal-card__title,
+.hotdeal-card--ended .hotdeal-card__highlight,
 .hotdeal-card--ended .hotdeal-card__comments,
 .hotdeal-card--ended .hotdeal-card__price {
   color: var(--gray-400);

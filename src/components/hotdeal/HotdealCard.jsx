@@ -8,6 +8,8 @@
 // 작성자가 짠돌고수(EXPERT)·짠돌9단(MASTER)이면 카드가 강조되고, 종료된 핫딜은 흐리게 보인다.
 // 상품 사진(thumbnailUrl)이 없으면 장바구니 아이콘을 보여 준다.
 // 카드를 누르면 그 핫딜의 상세 화면(/hotdeal/:id)으로 이동한다.
+// highlight 에 검색어를 주면 제목 속 그 글자를 초록 굵은 글씨로 보여 준다 (2-6 검색 결과)
+//   예) <HotdealCard deal={deal} highlight="사과" />
 import { Link } from 'react-router'
 import RankBadge from '../common/RankBadge.jsx'
 import cartDefault from '../../assets/hotdeal/cart-default.svg'
@@ -28,7 +30,28 @@ const HIGHLIGHT_CART = {
 // 25400 → "25,400"
 const formatNumber = (value) => value.toLocaleString('ko-KR')
 
-function HotdealCard({ deal }) {
+// 정규식에서 특별한 뜻이 있는 글자(. * ? 등)를 보통 글자로 바꿈
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+// 제목에서 검색어와 같은 부분(대소문자 무시)만 <mark> 로 감싸기
+function HighlightedTitle({ title, keyword }) {
+  const word = keyword?.trim()
+  if (!word || !title) return title
+
+  // split 에 괄호 묶음을 쓰면 찾은 부분도 결과 배열에 남음: '부사 사과 3kg' → ['부사 ', '사과', ' 3kg']
+  const parts = title.split(new RegExp(`(${escapeRegExp(word)})`, 'gi'))
+  return parts.map((part, index) =>
+    part.toLowerCase() === word.toLowerCase() ? (
+      <mark key={index} className="hotdeal-card__highlight">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  )
+}
+
+function HotdealCard({ deal, highlight }) {
   const {
     id,
     mall,
@@ -67,7 +90,9 @@ function HotdealCard({ deal }) {
         </div>
 
         <div className="hotdeal-card__title-row">
-          <h3 className="hotdeal-card__title text-body-15-medium">{title}</h3>
+          <h3 className="hotdeal-card__title text-body-15-medium">
+            <HighlightedTitle title={title} keyword={highlight} />
+          </h3>
           <span className="hotdeal-card__comments text-label-13-medium">
             <img src={isEnded ? commentEndedIcon : commentIcon} alt="댓글" />
             {formatNumber(commentCount)}

@@ -18,7 +18,7 @@ export const SORT_TYPES = ['latest', 'price', 'grade']
 // - hotDeal: true 면 서버의 '핫딜 필터' (중수 이상이 올렸고 신뢰도 조건을 만족하는 글)
 // - sortType: SORT_TYPES 중 하나
 // - page: 0 부터 시작, size: 한 페이지 개수 (최대 50)
-// 돌려주는 값: { deals: [HotdealCard 에 넘길 모양], page, hasNext }
+// 돌려주는 값: { deals: [HotdealCard 에 넘길 모양], page, hasNext, total(조건에 맞는 전체 개수) }
 export async function getDealPosts({
   categoryId,
   keyword,
@@ -45,6 +45,7 @@ export async function getDealPosts({
     deals: (data?.dealPosts ?? []).map(toHotdealCard),
     page: data?.page ?? page,
     hasNext: Boolean(data?.hasNext),
+    total: data?.totalElements ?? 0,
   }
 }
 
