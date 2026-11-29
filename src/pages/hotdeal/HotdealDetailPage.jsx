@@ -151,12 +151,58 @@ function BuyBar({ purchaseUrl }) {
   )
 }
 
-// 하단 댓글 입력칸 (피그마 2-4)
-function CommentForm({ value, onChange, onFocusChange, onSubmit, isPosting, error }) {
+// 댓글 보내기 버튼 (초록 동그라미 + 종이비행기)
+function SendButton({ disabled, onClick, type = 'button' }) {
+  return (
+    <button
+      type={type}
+      className="hotdeal-detail__comment-send"
+      aria-label="댓글 보내기"
+      disabled={disabled}
+      // 누르는 순간 입력칸에서 커서가 빠지면(blur) 입력칸이 닫혀 버려서, 커서를 그대로 둠
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+    >
+      <span className="hotdeal-detail__comment-send-icon">
+        <img src={sendIcon} alt="" />
+      </span>
+    </button>
+  )
+}
+
+// "댓글 N" 아래 입력칸 모양 버튼 (피그마 2-4 Inline Comment Field, 유튜브 방식)
+// 누르면 하단 입력칸이 열림. 쓰다 만 글이 있으면 그 글과 보내기 버튼을 보여 줌
+function InlineCommentField({ draft, onOpen, onSend, isPosting }) {
+  const hasDraft = draft.trim() !== ''
+
+  return (
+    <div className="hotdeal-detail__inline-comment">
+      <button
+        type="button"
+        className={`hotdeal-detail__inline-comment-open text-body-15-regular ${
+          hasDraft ? 'hotdeal-detail__inline-comment-open--draft' : ''
+        }`}
+        onClick={onOpen}
+      >
+        {hasDraft ? draft : '댓글을 남겨보세요'}
+      </button>
+      {hasDraft && <SendButton disabled={isPosting} onClick={onSend} />}
+    </div>
+  )
+}
+
+// 하단 댓글 입력칸 (피그마 2-4 Comment Input)
+// 휴대폰에서 키보드가 바로 뜨려면 '누른 순간'에 입력칸에 커서를 넣어야 해서,
+// 입력칸은 항상 만들어 두고 닫혀 있을 때는 보이지 않게만 숨긴다
+function CommentComposer({ inputRef, isOpen, value, onChange, onFocusChange, onSubmit, isPosting, error }) {
   const canSend = value.trim() !== '' && !isPosting
 
   return (
-    <form className="hotdeal-detail__comment-form" onSubmit={onSubmit}>
+    <form
+      className={`hotdeal-detail__comment-form ${isOpen ? '' : 'hotdeal-detail__comment-form--hidden'}`}
+      aria-hidden={!isOpen}
+      onSubmit={onSubmit}
+    >
       {error && (
         <p className="hotdeal-detail__comment-error text-caption-12-medium" role="alert">
           {error}
@@ -164,26 +210,22 @@ function CommentForm({ value, onChange, onFocusChange, onSubmit, isPosting, erro
       )}
       <div className="hotdeal-detail__comment-field">
         <input
+          ref={inputRef}
           className="hotdeal-detail__comment-input text-body-15-regular"
           type="text"
           value={value}
-          placeholder="댓글을 남겨 보세요"
+          placeholder="댓글을 남겨보세요"
           aria-label="댓글 입력"
           enterKeyHint="send"
+          tabIndex={isOpen ? 0 : -1}
           onChange={(event) => onChange(event.target.value)}
           onFocus={() => onFocusChange(true)}
           onBlur={() => onFocusChange(false)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') event.currentTarget.blur() // Esc 로 닫기
+          }}
         />
-        <button
-          type="submit"
-          className="hotdeal-detail__comment-send"
-          aria-label="댓글 보내기"
-          disabled={!canSend}
-        >
-          <span className="hotdeal-detail__comment-send-icon">
-            <img src={sendIcon} alt="" />
-          </span>
-        </button>
+        <SendButton type="submit" disabled={!canSend} />
       </div>
     </form>
   )
@@ -214,21 +256,18 @@ function HotdealDetailPage() {
   const isLoading = result.id !== id
   const hasDeal = Boolean(result.deal)
 
-  // 스크롤 위치에 따라 바뀌는 것 (피그마 2-4)
-  // - 사진이 위로 지나가면 뒤로 가기·공유·더보기 줄에 흰 배경
-  // - 댓글이 화면 위쪽 70% 안에 들어오면 하단 바가 댓글 입력칸으로 바뀜
+  // 사진이 위로 지나가면 뒤로 가기·공유·더보기 줄에 흰 배경 (피그마 2-4)
   const photoRef = useRef(null)
-  const commentsRef = useRef(null)
   const [isPhotoHidden, setIsPhotoHidden] = useState(false)
-  const [isCommentsInView, setIsCommentsInView] = useState(false)
 
-  // 댓글 입력
+  // 댓글 입력 (피그마 2-4, 유튜브 방식)
+  // - 하단은 평소 구매 바. "댓글 N" 아래 입력칸 모양 버튼을 누르면 하단이 댓글 입력칸으로 바뀜
+  // - 입력칸에서 커서가 빠지면(키보드 닫힘) 다시 구매 바. 쓰다 만 글은 위쪽 버튼에 남음
+  const composerInputRef = useRef(null)
   const [commentText, setCommentText] = useState('')
-  const [isCommentFocused, setIsCommentFocused] = useState(false)
+  const [isComposerOpen, setIsComposerOpen] = useState(false)
   const [isPosting, setIsPosting] = useState(false)
   const [commentError, setCommentError] = useState('')
-  // 입력 중이거나 쓰다 만 글이 있으면 스크롤해도 입력칸 유지
-  const showCommentForm = isCommentsInView || isCommentFocused || commentText.trim() !== ''
 
   // 상세 화면에 들어오면 맨 위부터 보이게
   useEffect(() => {
@@ -255,28 +294,31 @@ function HotdealDetailPage() {
     }
   }, [id, retryCount, navigate])
 
-  // 사진·댓글 영역이 화면에 보이는지 지켜봄 (상세 내용이 화면에 나온 뒤에 시작)
+  // 스크롤할 때마다 사진이 위쪽 줄 아래로 다 지나갔는지 확인 (상세 내용이 화면에 나온 뒤에 시작)
   useEffect(() => {
     if (!hasDeal) return
-    const photoObserver = new IntersectionObserver(
-      ([entry]) => setIsPhotoHidden(!entry.isIntersecting),
-      { rootMargin: '-48px 0px 0px 0px' }, // 위쪽 줄(48px) 아래로 사진이 다 지나가면
-    )
-    const commentsObserver = new IntersectionObserver(
-      ([entry]) => setIsCommentsInView(entry.isIntersecting),
-      { rootMargin: '0px 0px -30% 0px' }, // 화면 아래 30%는 빼고 봄
-    )
-    photoObserver.observe(photoRef.current)
-    commentsObserver.observe(commentsRef.current)
+
+    const NAV_HEIGHT = 48 // 위쪽 고정 줄 높이
+    const handleScroll = () => {
+      setIsPhotoHidden(photoRef.current.getBoundingClientRect().bottom <= NAV_HEIGHT)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll)
     return () => {
-      photoObserver.disconnect()
-      commentsObserver.disconnect()
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
     }
   }, [hasDeal])
 
-  // 댓글 등록 → 성공하면 입력칸을 비우고 댓글 목록을 다시 불러옴
+  // "댓글을 남겨보세요"를 누르면: 누른 순간 바로 하단 입력칸에 커서를 넣음 → 키보드가 뜨고 입력칸이 열림
+  const openComposer = () => {
+    composerInputRef.current.focus()
+  }
+
+  // 댓글 등록 → 성공하면 입력칸을 비우고 닫은 뒤 댓글 목록을 다시 불러옴
   const handleSubmitComment = async (event) => {
-    event.preventDefault() // 폼 기본 동작(페이지 새로고침) 막기
+    event?.preventDefault() // 폼 기본 동작(페이지 새로고침) 막기
     const content = commentText.trim()
     if (!content || isPosting) return
 
@@ -295,6 +337,7 @@ function HotdealDetailPage() {
     }
 
     setCommentText('')
+    composerInputRef.current?.blur() // 키보드 닫기 → 하단은 다시 구매 바
     try {
       const updated = await getDealPost(result.deal.id)
       setResult({ id, deal: updated, error: null })
@@ -422,12 +465,26 @@ function HotdealDetailPage() {
         />
 
         {/* ===== 댓글 ===== */}
-        {/* 댓글 작성은 하단 입력칸에서. TODO: 대댓글 달기·내 댓글 삭제 (피그마·서버 값 확인 후) */}
-        <section ref={commentsRef} className="hotdeal-detail__comments" aria-label="댓글">
+        {/* TODO: 대댓글 달기·내 댓글 삭제 (피그마·서버 값 확인 후) */}
+        <section className="hotdeal-detail__comments" aria-label="댓글">
           <h2 className="hotdeal-detail__comments-title text-heading-17-bold">
             댓글
             <span className="hotdeal-detail__comments-count">{formatNumber(deal.commentCount)}</span>
           </h2>
+
+          {/* 누르면 하단 댓글 입력칸이 열림 (피그마 2-4) */}
+          <InlineCommentField
+            draft={commentText}
+            onOpen={openComposer}
+            onSend={handleSubmitComment}
+            isPosting={isPosting}
+          />
+          {/* 입력칸이 닫힌 상태에서 위 보내기 버튼으로 보냈다가 실패했을 때 */}
+          {commentError && !isComposerOpen && (
+            <p className="hotdeal-detail__comment-error text-caption-12-medium" role="alert">
+              {commentError}
+            </p>
+          )}
 
           {deal.comments.length > 0 ? (
             <ul className="hotdeal-detail__comment-list">
@@ -455,23 +512,22 @@ function HotdealDetailPage() {
         </section>
       </section>
 
-      {/* ===== 하단 고정 바 ===== */}
+      {/* ===== 하단 고정 바: 평소엔 구매 바, 댓글 입력 중엔 댓글 입력칸 ===== */}
       <div className="hotdeal-detail__bottom">
-        {showCommentForm ? (
-          <CommentForm
-            value={commentText}
-            onChange={(text) => {
-              setCommentText(text)
-              setCommentError('')
-            }}
-            onFocusChange={setIsCommentFocused}
-            onSubmit={handleSubmitComment}
-            isPosting={isPosting}
-            error={commentError}
-          />
-        ) : (
-          <BuyBar purchaseUrl={deal.purchaseUrl} />
-        )}
+        {!isComposerOpen && <BuyBar purchaseUrl={deal.purchaseUrl} />}
+        <CommentComposer
+          inputRef={composerInputRef}
+          isOpen={isComposerOpen}
+          value={commentText}
+          onChange={(text) => {
+            setCommentText(text)
+            setCommentError('')
+          }}
+          onFocusChange={setIsComposerOpen}
+          onSubmit={handleSubmitComment}
+          isPosting={isPosting}
+          error={commentError}
+        />
       </div>
     </div>
   )

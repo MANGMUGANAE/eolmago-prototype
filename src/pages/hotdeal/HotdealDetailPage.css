@@ -345,8 +345,38 @@
   color: var(--primary-500);
 }
 
-.hotdeal-detail__comment-list {
+/* "댓글 N" 아래 입력칸 모양 버튼 (피그마 2-4 Inline Comment Field, 테두리·글자색은 피그마 전용 값) */
+.hotdeal-detail__inline-comment {
+  height: 44px;
   margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border: 1.5px solid #e2e4e7;
+  border-radius: 22px;
+  background: var(--white);
+}
+
+.hotdeal-detail__inline-comment-open {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 7.5px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #a6abb0;
+}
+
+/* 쓰다 만 글이 있을 때는 진한 글자 (피그마에 없어서 임의로 정함) */
+.hotdeal-detail__inline-comment-open--draft {
+  color: var(--gray-900);
+}
+
+.hotdeal-detail__comment-list {
+  margin-top: 12px;
 }
 
 /* 대댓글: 댓글 프로필 사진(32px) + 간격만큼 들여 씀 (피그마에 없어서 임의로 정함) */
@@ -358,7 +388,7 @@
 
 /* 댓글이 없을 때 (피그마에 없는 상태라 임의로 정함) */
 .hotdeal-detail__comments-empty {
-  margin-top: 14px;
+  margin-top: 12px;
   color: var(--gray-500);
 }
 
@@ -424,14 +454,30 @@
   color: var(--primary-600);
 }
 
-/* 댓글 입력칸 */
+/* 댓글 입력칸 (위쪽에 0.5px 회색 선, 피그마 2-4) */
 .hotdeal-detail__comment-form {
+  border-top: 0.5px solid var(--gray-200);
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+}
+
+/* 닫혀 있을 때: 키보드를 바로 띄우려고 만들어는 두되 보이지 않게 숨김 */
+.hotdeal-detail__comment-form--hidden {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hotdeal-detail__comment-error {
   margin: 0 4px 8px;
   color: var(--red-500);
+}
+
+/* 위쪽 입력칸 모양 버튼 아래에 뜨는 실패 안내 */
+.hotdeal-detail__comments > .hotdeal-detail__comment-error {
+  margin: 6px 4px 0;
 }
 
 .hotdeal-detail__comment-field {
