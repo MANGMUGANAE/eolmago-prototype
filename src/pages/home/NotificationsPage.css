@@ -1,0 +1,128 @@
+/* 2-7 알림 */
+
+.notifications {
+  min-height: 100svh;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  background: var(--white);
+}
+
+/* ===== 위쪽 줄: 뒤로 가기 · 알림 · 모두 읽음 (항상 화면 맨 위) ===== */
+
+.notifications__nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 0 16px;
+  background: var(--white);
+}
+
+/* 양쪽 80px 칸: 가운데 "알림" 글자가 정확히 가운데 오도록 */
+.notifications__nav-side {
+  width: 80px;
+  display: flex;
+}
+
+.notifications__nav-side--end {
+  justify-content: flex-end;
+}
+
+.notifications__back {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+/* 24px 자리 안 화살표 (피그마 icon/back 24px 비율) */
+.notifications__back img {
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 9px;
+  height: 16px;
+  max-width: none;
+}
+
+.notifications__title {
+  margin: 0;
+  color: var(--gray-900);
+}
+
+.notifications__read-all {
+  color: var(--gray-500);
+}
+
+.notifications__read-all:disabled {
+  cursor: default;
+}
+
+/* ===== 묶음 이름 (오늘 · 이번 주 · 이전 알림) ===== */
+
+.notifications__section {
+  margin: 0;
+  padding: 16px 20px 8px;
+  color: var(--gray-500);
+}
+
+.notifications__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ===== 알림 한 줄 ===== */
+
+.notifications__item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 20px;
+  color: inherit;
+}
+
+/* 안 읽은 알림: 연한 초록 배경 */
+.notifications__item--unread {
+  background: var(--primary-100);
+}
+
+.notifications__type {
+  margin: 0;
+  color: var(--gray-500);
+}
+
+.notifications__content {
+  margin: 0;
+  color: var(--gray-900);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.notifications__time {
+  margin: 0;
+  color: var(--gray-400);
+}
+
+/* 안내 문구 (불러오는 중·없음·실패, 피그마에 없어서 임의로 정함) */
+.notifications__message {
+  padding: 80px 20px;
+  text-align: center;
+  color: var(--gray-500);
+}
+
+.notifications__message--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.notifications__retry {
+  padding: 8px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--gray-700);
+}

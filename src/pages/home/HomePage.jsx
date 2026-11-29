@@ -5,6 +5,7 @@ import HotdealCard from '../../components/hotdeal/HotdealCard.jsx'
 import BottomTabBar from '../../components/common/BottomTabBar.jsx'
 import { ExcludeEndedCheckbox, SortDropdown } from '../../components/hotdeal/DealListFilters.jsx'
 import { getCategories } from '../../api/dealPosts.js'
+import { hasUnreadNotifications } from '../../api/notifications.js'
 import { useDealPostList } from '../../hooks/useDealPostList.js'
 import bellIcon from '../../assets/icons/bell.svg'
 import notificationDot from '../../assets/home/notification-dot.svg'
@@ -114,6 +115,20 @@ function HomePage() {
   const { deals, isLoading, error, hasNext, isLoadingMore, moreRef, retry } =
     useDealPostList(toDealQuery(selectedCategory, excludeEnded, sortOption))
 
+  // 알림 종의 빨간 점: 안 읽은 알림이 있을 때만 (실패하면 점 없이)
+  const [hasUnread, setHasUnread] = useState(false)
+  useEffect(() => {
+    let ignore = false
+    hasUnreadNotifications()
+      .then((result) => {
+        if (!ignore) setHasUnread(result)
+      })
+      .catch(() => {})
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   // 카테고리 칩: 화면에 처음 들어올 때 한 번 불러옴 (실패하면 전체·인기 칩만 보임)
   useEffect(() => {
     let ignore = false
@@ -146,11 +161,11 @@ function HomePage() {
             얼마고<span className="home__wordmark-point">?</span>
           </Link>
         </h1>
-        {/* TODO: 2-7 알림 화면을 만들면 연결 */}
-        <button type="button" className="home__bell" aria-label="알림">
+        {/* 누르면 2-7 알림 화면 */}
+        <Link to="/notifications" className="home__bell" aria-label={hasUnread ? '알림, 새 알림 있음' : '알림'}>
           <img className="home__bell-icon" src={bellIcon} alt="" />
-          <img className="home__bell-dot" src={notificationDot} alt="새 알림 있음" />
-        </button>
+          {hasUnread && <img className="home__bell-dot" src={notificationDot} alt="" />}
+        </Link>
       </header>
 
       {/* 검색창·카테고리·필터: 스크롤한 만큼 같이 밀려 올라가고 내려옴 */}
