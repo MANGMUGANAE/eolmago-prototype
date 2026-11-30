@@ -1,6 +1,7 @@
 // 1-2-2 프로필 설정 화면
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { setSignupPending } from '../../api/auth.js'
 import { signup } from '../../api/users.js'
 import defaultBg from '../../assets/profile/default-bg.svg'
 import defaultPerson from '../../assets/profile/default-person.svg'
@@ -50,6 +51,7 @@ function ProfileSetupPage() {
     setSaveError('')
     try {
       await signup({ nickname, photoFile })
+      setSignupPending(false) // 가입 완료 → 다음부터 자동 로그인
       navigate('/onboarding')
     } catch (error) {
       if (error.status === 401) {

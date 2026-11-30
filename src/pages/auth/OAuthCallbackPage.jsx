@@ -3,7 +3,7 @@
 // 주소에서 토큰을 꺼내 저장한 뒤 다음 화면으로 보낸다. 사용자에게는 잠깐만 보인다.
 import { useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { saveTokens } from '../../api/auth.js'
+import { saveTokens, setSignupPending } from '../../api/auth.js'
 import './OAuthCallbackPage.css'
 
 function OAuthCallbackPage() {
@@ -22,6 +22,7 @@ function OAuthCallbackPage() {
     }
 
     saveTokens({ accessToken, refreshToken })
+    setSignupPending(isNewUser) // 신규 회원은 프로필 설정을 마칠 때까지 '가입 중'
 
     // 신규 회원 → 프로필 설정, 기존 회원 → 홈
     // replace: 토큰이 붙은 주소가 방문 기록에 남지 않게

@@ -28,6 +28,7 @@ export function getSocialLoginUrl(provider) {
 
 const ACCESS_TOKEN_KEY = 'eolmago.accessToken'
 const REFRESH_TOKEN_KEY = 'eolmago.refreshToken'
+const SIGNUP_PENDING_KEY = 'eolmago.signupPending'
 
 export function saveTokens({ accessToken, refreshToken }) {
   localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
@@ -44,8 +45,23 @@ export function getRefreshToken() {
   return localStorage.getItem(REFRESH_TOKEN_KEY)
 }
 
-// 로그아웃할 때 두 토큰을 모두 지운다
+// 로그아웃할 때 두 토큰과 '가입 중' 표시를 모두 지운다
 export function clearTokens() {
   localStorage.removeItem(ACCESS_TOKEN_KEY)
   localStorage.removeItem(REFRESH_TOKEN_KEY)
+  localStorage.removeItem(SIGNUP_PENDING_KEY)
+}
+
+// ===== 자동 로그인 =====
+// 신규 회원은 닉네임을 정하기 전에 토큰부터 저장된다. 가입을 끝내지 않고 앱을 닫았다 열었을 때
+// 닉네임 없이 홈으로 가지 않도록 '가입 중'이라고 표시해 둔다
+// (다시 로그인하면 신규 회원인지 서버가 isNewUser 로 알려 줌)
+export function setSignupPending(isPending) {
+  if (isPending) localStorage.setItem(SIGNUP_PENDING_KEY, 'true')
+  else localStorage.removeItem(SIGNUP_PENDING_KEY)
+}
+
+// 자동 로그인을 시도할 수 있는지 (토큰이 실제로 유효한지는 서버에 물어봐야 앎)
+export function canAutoLogin() {
+  return Boolean(getAccessToken()) && localStorage.getItem(SIGNUP_PENDING_KEY) === null
 }
