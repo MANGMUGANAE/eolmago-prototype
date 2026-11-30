@@ -45,26 +45,36 @@ function refreshTokens() {
   return refreshPromise
 }
 
-// 성공하면 true, 실패하면 false (실패하면 다시 로그인해야 함)
+// - 성공: true
+// - 리프레시 토큰을 더 이상 쓸 수 없음(없음·401·403): false → 다시 로그인해야 함
+// - 인터넷 끊김·서버 오류처럼 잠깐의 문제: ApiError 를 던짐 → 토큰은 지우지 않음 (나중에 다시 시도하면 됨)
 async function requestNewTokens() {
   const refreshToken = getRefreshToken()
   if (!refreshToken) return false
 
+  let response
   try {
     // 이 API만 액세스 토큰이 아니라 리프레시 토큰을 보낸다
-    const response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+    response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${refreshToken}` },
     })
-    if (!response.ok) return false
-
-    const body = await response.json()
-    // 다시 받으면 두 토큰 모두 새 값으로 바뀌므로 둘 다 저장한다
-    saveTokens(body.data)
-    return true
   } catch {
-    return false
+    // 서버에 닿지 못함 (status 0 = 응답 자체를 받지 못했다는 뜻)
+    throw new ApiError(0, null)
   }
+
+  if (response.status === 401 || response.status === 403) return false
+
+  const body = await response.json().catch(() => null)
+  // 서버 오류이거나, 성공이라면서 새 토큰이 없는 이상한 응답
+  if (!response.ok || !body?.data?.accessToken) {
+    throw new ApiError(response.status, body)
+  }
+
+  // 다시 받으면 두 토큰 모두 새 값으로 바뀌므로 둘 다 저장한다
+  saveTokens(body.data)
+  return true
 }
 
 // ===== API 요청 =====
