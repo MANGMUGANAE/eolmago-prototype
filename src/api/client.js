@@ -33,16 +33,45 @@ export function toImageUrl(path) {
 }
 
 // ===== 토큰 재발급 =====
-// 여러 요청이 동시에 401을 받아도 재발급은 한 번만 하도록 진행 중인 요청을 같이 기다린다
+// 리프레시 토큰은 한 번 쓰면 못 쓰게 되므로, 재발급은 동시에 한 번만 해야 한다
+// - 같은 탭: 진행 중인 재발급(refreshPromise)을 같이 기다린다
+// - 다른 탭: 브라우저 자물쇠(navigator.locks)로 한 탭씩 차례로 한다
+const REFRESH_LOCK = 'eolmago.refresh'
+const REFRESH_TIMEOUT_MS = 15000 // 응답이 안 오는 탭 때문에 다른 탭이 계속 기다리지 않게
+const OTHER_TAB_WAIT_MS = 1000
+
 let refreshPromise = null
 
-function refreshTokens() {
+// usedToken: 방금 401을 받은 요청이 쓴 액세스 토큰
+function refreshTokens(usedToken) {
+  // 그사이 새 토큰이 저장됐으면 재발급하지 않고 그 토큰으로 다시 시도
+  if (hasNewAccessToken(usedToken)) return Promise.resolve(true)
+
   if (!refreshPromise) {
-    refreshPromise = requestNewTokens().finally(() => {
+    const refresh = () => (hasNewAccessToken(usedToken) ? true : requestNewTokens())
+    // 자물쇠가 없는 환경(http 주소로 휴대폰에서 열었을 때 등)에서는 바로 재발급
+    const result = navigator.locks ? navigator.locks.request(REFRESH_LOCK, refresh) : refresh()
+    refreshPromise = Promise.resolve(result).finally(() => {
       refreshPromise = null
     })
   }
   return refreshPromise
+}
+
+function hasNewAccessToken(usedToken) {
+  const current = getAccessToken()
+  return Boolean(current) && current !== usedToken
+}
+
+// 리프레시 토큰이 거절됐을 때: 다른 탭이 먼저 써서일 수 있으니 새 토큰이 저장되는지 잠깐 기다려 본다
+async function waitForOtherTab(sentRefreshToken) {
+  const deadline = Date.now() + (navigator.locks ? 0 : OTHER_TAB_WAIT_MS)
+  for (;;) {
+    const current = getRefreshToken()
+    if (current !== sentRefreshToken) return Boolean(current)
+    if (Date.now() >= deadline) return false
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
 }
 
 // - 성공: true
@@ -58,13 +87,14 @@ async function requestNewTokens() {
     response = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${refreshToken}` },
+      signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
     })
   } catch {
     // 서버에 닿지 못함 (status 0 = 응답 자체를 받지 못했다는 뜻)
     throw new ApiError(0, null)
   }
 
-  if (response.status === 401 || response.status === 403) return false
+  if (response.status === 401 || response.status === 403) return waitForOtherTab(refreshToken)
 
   const body = await response.json().catch(() => null)
   // 서버 오류이거나, 성공이라면서 새 토큰이 없는 이상한 응답
@@ -93,9 +123,10 @@ export async function apiRequest(path, { method = 'GET', query, json, formData }
     }
   }
 
+  let accessToken = null // 마지막 요청에 쓴 토큰
   const send = () => {
     const headers = {}
-    const accessToken = getAccessToken()
+    accessToken = getAccessToken()
     if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
     let body
@@ -113,7 +144,7 @@ export async function apiRequest(path, { method = 'GET', query, json, formData }
   let response = await send()
 
   // 토큰이 만료됐으면 새로 받아서 한 번만 다시 시도
-  if (response.status === 401 && (await refreshTokens())) {
+  if (response.status === 401 && (await refreshTokens(accessToken))) {
     response = await send()
   }
 
@@ -122,7 +153,8 @@ export async function apiRequest(path, { method = 'GET', query, json, formData }
 
   if (!response.ok) {
     // 재발급까지 실패한 401이면 저장된 토큰은 더 이상 쓸 수 없다
-    if (response.status === 401) clearTokens()
+    // (그사이 다른 탭이 새로 받은 토큰은 지우지 않음)
+    if (response.status === 401 && getAccessToken() === accessToken) clearTokens()
     throw new ApiError(response.status, body)
   }
 
