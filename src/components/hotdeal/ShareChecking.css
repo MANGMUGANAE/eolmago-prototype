@@ -33,14 +33,41 @@
   top: 28px;
 }
 
-/* 검증 탈락: 동그라미 가운데 큰 X (피그마에 없어서 임의로 정함) */
-.share-checking__x {
-  position: absolute;
-  left: 46px;
-  top: 46px;
-  width: 48px;
-  height: 48px;
+/* ===== 검증 탈락 (피그마 4-3-1-F ~ 4-3-3-F) ===== */
+
+.share-checking--rejected {
+  padding-bottom: calc(34px + env(safe-area-inset-bottom));
 }
+
+.share-checking__hold-ring {
+  position: absolute;
+  left: 28px;
+  top: 28px;
+}
+
+.share-checking__hold-close {
+  position: absolute;
+  left: 54px;
+  top: 54px;
+}
+
+/* 낮은 화면에서 확인 버튼과 붙지 않게 */
+.share-checking--rejected .share-checking__notice {
+  margin-bottom: 24px;
+}
+
+/* 확인 버튼: 화면 아래쪽, 좌우 여백 20px */
+.share-checking__confirm {
+  align-self: stretch;
+  flex-shrink: 0;
+  height: 54px;
+  margin: auto -4px 0;
+  border-radius: 14px;
+  background: var(--primary-500);
+  color: var(--white);
+}
+
+/* ===== 진행 중 ===== */
 
 /* 단계마다 초록 선이 시작하는 자리가 다름 (피그마 위치 그대로) */
 .share-checking__progress {
@@ -114,7 +141,7 @@
   color: var(--gray-500);
 }
 
-/* 실패 안내 (피그마에 없어서 임의로 정함) */
+/* 인터넷 끊김·서버 오류 안내 (피그마에 없어서 임의로 정함) */
 .share-checking__problem {
   display: flex;
   flex-direction: column;
