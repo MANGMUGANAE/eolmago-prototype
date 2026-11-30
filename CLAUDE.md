@@ -58,15 +58,15 @@ src/
 ├── pages/        화면 하나 = 파일 하나 (XxxPage.jsx + XxxPage.css), 피그마 번호별 폴더
 │   ├── auth/     1. 시작: 스플래시, 로그인, 프로필 설정, 온보딩
 │   ├── home/     2. 홈, 2-6 검색 결과, 2-7 알림
-│   └── hotdeal/  2-2 핫딜 상세 …
+│   └── hotdeal/  2-2 핫딜 상세, 4-1 핫딜 공유 …
 ├── components/
 │   ├── common/   여러 영역에서 같이 쓰는 부품 (LogoMark, LogoAppIcon, RankBadge, BottomTabBar, CommentItem …)
-│   └── hotdeal/  핫딜 영역 부품 (HotdealCard, DealListFilters, MarketPriceSheet …)
+│   └── hotdeal/  핫딜 영역 부품 (HotdealCard, DealListFilters, MarketPriceSheet, CategorySheet …)
 ├── hooks/        화면 여러 곳에서 쓰는 훅 (useDealPostList: 핫딜 목록 페이지 단위 불러오기)
 ├── styles/
 │   └── tokens.css  피그마 Foundations의 색상 변수·글꼴 클래스
 ├── assets/       피그마에서 받은 SVG (logo/, icons/, profile/ …)
-├── api/          백엔드 API 호출 (client.js 공통 함수, auth.js 로그인·토큰, users.js 회원, dealPosts.js 핫딜, alerts.js 알림 설정 …)
+├── api/          백엔드 API 호출 (client.js 공통 함수, auth.js 로그인·토큰, users.js 회원, dealPosts.js 핫딜, stores.js 판매처, alerts.js 알림 설정 …)
 ├── utils/        화면 여러 곳에서 쓰는 계산 함수 (time.js: '23분 전' 표시)
 ├── App.jsx       라우터: 주소(URL) → 화면 연결
 ├── main.jsx      시작점 (BrowserRouter, tokens.css 적용)
@@ -115,6 +115,7 @@ src/
 | 2-1 홈 | `/home` | 완료 (핫딜 목록·카테고리 API 연결. 카테고리 칩·인기·종료 제외·정렬을 서버에 요청, 20개씩 불러오고 맨 아래로 스크롤하면 다음 페이지. 불러오는 중·실패(다시 시도) 표시. 5개마다 광고, 온보딩과 연결됨. 로고·알림 줄은 상단 고정, 검색창·칩·필터는 스크롤한 만큼 같이 밀려 올라가고 내려옴(`useHideOnScroll`), 로고 누르면 맨 위로) |
 | 2-6 검색 결과 | `/search?q=검색어` | 완료 (홈 검색창 Enter로 이동. 목록 API의 `keyword`로 검색, 제목 속 검색어 초록 굵은 글씨, "핫딜 N"은 서버 `totalElements`. 종료 제외·정렬·다음 페이지는 홈과 같은 부품. 위쪽 검색창에서 다시 검색하면 주소만 바뀜(기록 안 쌓임, 뒤로 가기는 바로 이전 화면). 키워드 알림 받기/끄기는 알림 설정 API 연결) |
 | 2-7 알림 | `/notifications` | 완료 (홈 알림 종을 누르면 이동. 알림 API 연결, 최근 것부터 "오늘 / 이번 주 / 이전 알림"으로 묶음. 안 읽은 알림은 연한 초록 배경. 핫딜 글 알림은 누르면 상세로. "모두 읽음"은 읽음 처리 API가 없어 눌리지 않음. 홈 종의 빨간 점은 안 읽은 알림이 있을 때만) |
+| 4-1 핫딜 공유 | `/hotdeal/share` | 진행 중. 1단계(글 작성 화면: 사진·링크·상품명·가격·카테고리·내용, 링크로 판매처 찾기, 글쓰기 메뉴와 연결) 완료. 남은 단계: 2) 업로드 → 검증 3단계(4-3) → 완료(4-4). **2단계 전에는 글이 올라가지 않으므로 push(배포)하지 않기로 함** |
 
 | 2-2 핫딜 상세 | `/hotdeal/:id` | 완료. 1단계(사진 넘겨보기·기본 정보·작성자), 2단계(본문·구매 링크·도움돼요/별로예요), 3단계(댓글·대댓글 목록), 4단계(하단 고정 바: 구매하러 가기·담기 ↔ 댓글 입력칸), 2-2-3 시세확인 바텀시트 완료. 상세·추천·댓글 작성·시세 API 연결됨. 불러오는 중·없는 글·실패(다시 시도) 표시. 담기는 바구니 API가 없어 버튼만 있음 |
 
@@ -155,7 +156,7 @@ src/
 화면이 아직 없어서 미룬 연결:
 
 - 핫딜 상세: 공유 버튼 / 더보기(⋯) → 3-1 더보기 메뉴 / 작성자 줄 → 8-2 상대방 프로필
-- 글쓰기 메뉴: 핫딜 공유 → 4-1 핫딜 공유 / 자유게시판 → 5-6 자유 글쓰기 (지금은 누르면 메뉴만 닫힘)
+- 글쓰기 메뉴: 자유게시판 → 5-6 자유 글쓰기 (지금은 누르면 메뉴만 닫힘)
 - 탭 바 짠돌이들·바구니·마이 탭 → 각 화면
 
 ## 디자인과 맞춰 볼 것
@@ -180,6 +181,7 @@ src/
 - 시세확인 바텀시트: "다른 쇼핑몰 가격을 찾고 있어요"(불러오는 중), "비교할 상품을 찾지 못했어요", 실패 + "다시 시도", 시트가 아래에서 올라오는 움직임(0.2초)은 피그마에 없어서 임의로 정함. 쇼핑몰이 많으면 시트 높이는 화면의 80%까지, 안에서 스크롤
 - 검색 결과: 키워드 알림을 켠 모양(초록 테두리·글자·종 + "알림 받는 중"), "검색하는 중이에요", "'검색어'에 맞는 핫딜이 없어요", 실패 + "다시 시도", 검색어 없이 들어왔을 때 "찾고 싶은 상품을 검색해 보세요", 검색창 입력 중 회색 테두리는 피그마에 없어서 임의로 정함. 검색 결과에는 광고를 넣지 않음 (피그마 2-6에 없음)
 - 알림: 7일보다 오래된 알림의 "이전 알림" 묶음, "알림을 불러오는 중이에요", "아직 받은 알림이 없어요", 실패 + "다시 시도"는 피그마에 없어서 임의로 정함. "이번 주"는 지난 7일로 정함
+- 핫딜 공유: 카테고리 고르기 시트(시세확인 시트 모양에 맞춤), 사진 미리보기·빼기 버튼, 링크·사진 오류 안내(빨간 글자)는 피그마에 없어서 임의로 정함. 링크·상품명·가격·카테고리가 필수, 사진·내용은 선택 (피그마 "입력 후"가 사진·내용 없이 버튼이 켜져 있음)
 - 작성자·댓글 프로필 사진: 사진이 있으면 기본 그림과 같은 크기의 동그라미로 보여 줌
 - 핫딜 상세 댓글이 없을 때 "아직 댓글이 없어요"(회색 글자)는 피그마에 없어서 임의로 정함
 
@@ -202,6 +204,7 @@ src/
 - `MarketPriceSheet` (`components/hotdeal/`): `{isOpen && <MarketPriceSheet dealId={id} productName={title} productPrice={price} onClose={close} />}`
   - 시세확인 바텀시트 (피그마 2-2-3). 화면에 나타날 때마다 시세 API를 새로 부름. 어두운 배경·Esc로 닫힘, 열려 있는 동안 뒤 화면 스크롤 막음
   - `onClose`는 `useCallback`으로 감싸서 넘길 것 (바뀔 때마다 Esc 감지를 다시 걸지 않게)
+- `CategorySheet` (`components/hotdeal/`): `{isOpen && <CategorySheet selectedId={id} onSelect={(category) => …} onClose={close} />}` (`onClose`는 `useCallback`으로 감쌀 것)
 - `CommentItem` (`components/common/`): `<CommentItem comment={comment} />`
   - comment: `{ authorName, authorRank, authorImageUrl, timeAgo, content }` (`authorImageUrl`이 없으면 기본 프로필 그림). 핫딜 상세 댓글에 사용, 짠돌이들 글 상세(5-2, 5-5)에서도 재사용 예정
 - `BottomTabBar` (`components/common/`): `<BottomTabBar />`

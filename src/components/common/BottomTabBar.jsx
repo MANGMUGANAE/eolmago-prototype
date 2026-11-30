@@ -3,7 +3,7 @@
 // 지금 주소(URL)를 보고 활성 탭을 자동으로 표시한다. (NavLink)
 // 가운데 + 버튼을 누르면 글쓰기 메뉴(피그마 2-1-4)가 열린다.
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import homeIcon from '../../assets/tabbar/home.svg'
 import homeActiveIcon from '../../assets/tabbar/home-active.svg'
 import communityIcon from '../../assets/tabbar/community.svg'
@@ -26,6 +26,7 @@ const WRITE_MENU = [
     title: '핫딜 공유',
     description: '나만의 꿀팁을 공유해볼까요?',
     icon: writeHotdealIcon,
+    to: '/hotdeal/share',
   },
   {
     key: 'community',
@@ -70,6 +71,7 @@ function Tab({ to, label, icon, activeIcon }) {
 }
 
 function BottomTabBar() {
+  const navigate = useNavigate()
   const [isWriteMenuOpen, setIsWriteMenuOpen] = useState(false)
   const closeWriteMenu = () => setIsWriteMenuOpen(false)
 
@@ -83,9 +85,10 @@ function BottomTabBar() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isWriteMenuOpen])
 
-  const handleWriteMenuSelect = () => {
-    // TODO: 핫딜 공유 → 4-1 핫딜 공유, 자유게시판 → 5-6 자유 글쓰기 화면을 만들면 이동
+  const handleWriteMenuSelect = (item) => {
     closeWriteMenu()
+    // TODO: 자유게시판 → 5-6 자유 글쓰기 화면을 만들면 to 를 추가
+    if (item.to) navigate(item.to)
   }
 
   return (
@@ -105,7 +108,7 @@ function BottomTabBar() {
                 <button
                   type="button"
                   className="tab-bar__write-item"
-                  onClick={handleWriteMenuSelect}
+                  onClick={() => handleWriteMenuSelect(item)}
                 >
                   <span className={`tab-bar__write-icon tab-bar__write-icon--${item.key}`}>
                     <img src={item.icon} alt="" />

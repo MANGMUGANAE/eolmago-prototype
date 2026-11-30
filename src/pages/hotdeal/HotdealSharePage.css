@@ -1,0 +1,266 @@
+/* 4-1 핫딜 공유 */
+
+.share,
+.share__form {
+  display: flex;
+  flex-direction: column;
+}
+
+.share {
+  min-height: 100svh;
+  background: var(--white);
+}
+
+.share__form {
+  flex: 1;
+}
+
+/* ===== 위쪽 줄 ===== */
+
+.share__nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 0 16px;
+  background: var(--white);
+}
+
+/* 양쪽 64px 칸 (피그마) */
+.share__nav-side {
+  width: 64px;
+  display: flex;
+}
+
+.share__close {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share__title {
+  color: var(--gray-900);
+}
+
+/* ===== 사진 ===== */
+
+.share__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px 0;
+}
+
+.share__photos {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  margin: 0 -20px 16px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.share__photo-add,
+.share__photo {
+  position: relative;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+
+.share__photo-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px dashed var(--gray-300);
+  color: var(--gray-500);
+  cursor: pointer;
+}
+
+.share__photo-add--full {
+  cursor: default;
+}
+
+.share__photo-add:focus-within {
+  border-color: var(--primary-500);
+}
+
+/* 카메라 아이콘: 22px 자리 안에서 피그마 위치 그대로 */
+.share__camera {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+.share__camera img {
+  position: absolute;
+  left: 2.84px;
+  top: 2.84px;
+  max-width: none;
+}
+
+.share__photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.share__photo > img {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+/* 사진 빼기 (피그마에 없어서 임의로 정함) */
+.share__photo-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.share__photo-remove img {
+  width: 10px;
+  height: 10px;
+}
+
+.share__error {
+  padding: 8px 0;
+  color: var(--red-500);
+}
+
+/* ===== 입력 줄 ===== */
+
+.share__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-900);
+}
+
+.share__icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 아래 화살표를 돌려서 오른쪽 화살표로 (피그마와 같음) */
+.share__icon--chevron {
+  transform: rotate(-90deg);
+}
+
+.share__input {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--gray-900);
+  text-overflow: ellipsis;
+}
+
+.share__input::placeholder,
+.share__textarea::placeholder {
+  color: var(--gray-400);
+}
+
+.share__store {
+  flex-shrink: 0;
+  max-width: 40%;
+  margin: -1px 0; /* 칩이 생겨도 줄 높이가 바뀌지 않게 */
+  padding: 3px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: var(--primary-100);
+  color: var(--primary-600);
+}
+
+.share__unit {
+  color: var(--gray-500);
+}
+
+.share__category {
+  justify-content: space-between;
+  text-align: left;
+}
+
+.share__category--empty {
+  color: var(--gray-400);
+}
+
+.share__textarea {
+  flex: 1;
+  min-height: 180px;
+  padding: 18px 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: none;
+  color: var(--gray-900);
+}
+
+/* ===== 하단 바 ===== */
+
+.share__bottom {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px calc(32px + env(safe-area-inset-bottom));
+  background: var(--white);
+}
+
+.share__reward {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--gray-700);
+}
+
+.share__reward strong {
+  font-weight: inherit;
+  color: var(--gray-800);
+}
+
+.share__submit {
+  width: 100%;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--primary-500);
+  color: var(--white);
+}
+
+.share__submit:disabled {
+  background: var(--gray-200);
+  color: var(--gray-400);
+  cursor: default;
+}

@@ -6,6 +6,7 @@ import OAuthCallbackPage from './pages/auth/OAuthCallbackPage.jsx'
 import ProfileSetupPage from './pages/auth/ProfileSetupPage.jsx'
 import OnboardingPage from './pages/auth/OnboardingPage.jsx'
 import HomePage from './pages/home/HomePage.jsx'
+import HotdealSharePage from './pages/hotdeal/HotdealSharePage.jsx'
 import HotdealDetailPage from './pages/hotdeal/HotdealDetailPage.jsx'
 import SearchResultPage from './pages/home/SearchResultPage.jsx'
 import NotificationsPage from './pages/home/NotificationsPage.jsx'
@@ -22,6 +23,7 @@ function App() {
       {/* 검색 결과: /search?q=검색어 */}
       <Route path="/search" element={<SearchResultPage />} />
       <Route path="/notifications" element={<NotificationsPage />} />
+      <Route path="/hotdeal/share" element={<HotdealSharePage />} />
       {/* :id 자리에 핫딜 번호가 들어감 (예: /hotdeal/3) */}
       <Route path="/hotdeal/:id" element={<HotdealDetailPage />} />
     </Routes>
