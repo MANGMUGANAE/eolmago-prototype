@@ -19,6 +19,7 @@ import commentIcon from '../../assets/icons/comment.svg'
 import commentEndedIcon from '../../assets/icons/comment-ended.svg'
 import thumbIcon from '../../assets/icons/thumb-14.svg'
 import eyeIcon from '../../assets/icons/eye.svg'
+import { formatPrice } from '../../utils/price.js'
 import './HotdealCard.css'
 
 // 강조되는 등급과 그때 쓰는 장바구니 아이콘
@@ -99,7 +100,7 @@ function HotdealCard({ deal, highlight }) {
           </span>
         </div>
 
-        <p className="hotdeal-card__price text-heading-17-bold">{formatNumber(price)}원</p>
+        <p className="hotdeal-card__price text-heading-17-bold">{formatPrice(price)}</p>
 
         <div className="hotdeal-card__meta text-caption-12-regular">
           <RankBadge rank={authorRank} size="S" />

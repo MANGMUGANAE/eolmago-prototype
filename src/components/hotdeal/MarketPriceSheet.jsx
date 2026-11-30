@@ -8,10 +8,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getMarketPrices } from '../../api/dealPosts.js'
 import chevronIcon from '../../assets/icons/chevron-right-14.svg'
+import { formatPrice } from '../../utils/price.js'
 import './MarketPriceSheet.css'
-
-// 25400 → "25,400"
-const formatNumber = (value) => value.toLocaleString('ko-KR')
 
 function MarketPriceSheet({ dealId, productName, productPrice, onClose }) {
   const navigate = useNavigate()
@@ -70,7 +68,7 @@ function MarketPriceSheet({ dealId, productName, productPrice, onClose }) {
         <div className="price-sheet__current">
           <p className="price-sheet__current-name text-label-14-bold">{productName}</p>
           <p className="price-sheet__current-price text-heading-17-bold">
-            {formatNumber(productPrice)}원
+            {formatPrice(productPrice)}
           </p>
         </div>
 
@@ -114,7 +112,7 @@ function MarketPriceSheet({ dealId, productName, productPrice, onClose }) {
                   <div key={`${product.name}-${index}`} className="price-sheet__result">
                     <p className="price-sheet__result-name">{product.name}</p>
                     <p className="price-sheet__result-price text-body-15-bold">
-                      {formatNumber(product.price)}원
+                      {formatPrice(product.price)}
                     </p>
                   </div>
                 ))}

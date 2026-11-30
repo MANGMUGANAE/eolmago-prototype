@@ -23,6 +23,7 @@ import linkIcon from '../../assets/icons/link.svg'
 import chevronRightIcon from '../../assets/icons/chevron-right-18.svg'
 import thumbUpIcon from '../../assets/icons/thumb-up-18.svg'
 import thumbDownIcon from '../../assets/icons/thumb-down-18.svg'
+import { formatPrice } from '../../utils/price.js'
 import './HotdealDetailPage.css'
 
 // 25400 → "25,400"
@@ -411,7 +412,7 @@ function HotdealDetailPage() {
         {deal.mall && <p className="hotdeal-detail__mall text-label-13-regular">{deal.mall}</p>}
         <h1 className="hotdeal-detail__title text-title-21-bold">{deal.title}</h1>
         <div className="hotdeal-detail__price-row">
-          <p className="hotdeal-detail__price text-title-26-bold">{formatNumber(deal.price)}원</p>
+          <p className="hotdeal-detail__price text-title-26-bold">{formatPrice(deal.price)}</p>
           {/* 다른 쇼핑몰 가격 비교 (피그마 2-2 "Button/시세확인") */}
           <button
             type="button"
