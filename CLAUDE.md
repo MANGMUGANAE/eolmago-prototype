@@ -48,7 +48,7 @@
   - 시작 주소: `https://api.eolmago.co.kr/oauth2/authorization/{kakao|google}?redirectUri={돌아올 주소}`
   - 로그인이 끝나면 백엔드가 `{돌아올 주소}?accessToken=...&refreshToken=...&isNewUser=true|false`로 돌려보냄. `localhost` 주소도 허용됨 (페이지 이동이라 CORS와 무관)
   - 우리 쪽 돌아올 주소: `/oauth/callback` (`OAuthCallbackPage`가 두 토큰을 `localStorage`에 저장 후 신규 회원 → `/profile-setup`, 기존 회원 → `/home`)
-  - 액세스 토큰은 1시간 유효. 만료되면 `POST /api/v1/auth/refresh`에 리프레시 토큰을 `Authorization`으로 보내 두 토큰을 새로 받음 (아직 미구현)
+  - 액세스 토큰은 1시간 유효. 만료되면 `POST /api/v1/auth/refresh`에 리프레시 토큰을 `Authorization`으로 보내 두 토큰을 새로 받음 (`client.js`의 `apiRequest`가 401을 받으면 자동으로 재발급 후 한 번 더 시도)
   - 관련 함수는 `src/api/auth.js` (`getSocialLoginUrl`, `saveTokens`, `getAccessToken`, `getRefreshToken`, `clearTokens`)
 
 ## 폴더 구조
