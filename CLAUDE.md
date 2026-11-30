@@ -214,6 +214,8 @@ src/
 - `CategorySheet` (`components/hotdeal/`): `{isOpen && <CategorySheet selectedId={id} onSelect={(category) => …} onClose={close} />}` (`onClose`는 `useCallback`으로 감쌀 것)
 - `CommentItem` (`components/common/`): `<CommentItem comment={comment} />`
   - comment: `{ authorName, authorRank, authorImageUrl, timeAgo, content }` (`authorImageUrl`이 없으면 기본 프로필 그림). 핫딜 상세 댓글에 사용, 짠돌이들 글 상세(5-2, 5-5)에서도 재사용 예정
+- `ErrorBoundary` (`components/common/`): 화면을 그리다 오류가 나면 흰 화면 대신 "화면에 문제가 생겼어요" + 다시 시도·홈으로 가기 (`App.jsx`에서 전체를 감쌈, 모양은 피그마에 없어서 임의로 정함). 안전장치일 뿐이니 빈 값(`null`)은 각 화면에서 처리할 것
+- 가격 표시는 `utils/price.js`의 `formatPrice(price)` (`25,400원`, 가격이 없으면 `가격 정보 없음`). 서버에 가격이 빈 글이 있음 (2026-11-30 확인)
 - `BottomTabBar` (`components/common/`): `<BottomTabBar />`
   - 화면 아래에 떠 있도록 `position: fixed`(바닥에서 24px). 탭 바를 쓰는 화면은 내용이 가려지지 않게 아래 여백을 둘 것
   - 탭 주소: 홈 `/home` · 짠돌이들 `/community` · 바구니 `/basket` · 마이 `/my`. 활성 탭은 `NavLink`가 현재 주소를 보고 자동 표시

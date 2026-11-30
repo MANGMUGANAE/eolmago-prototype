@@ -1,0 +1,30 @@
+/* 화면 오류 안내 (피그마에 없어서 임의로 정함) */
+
+.error-boundary {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  color: var(--gray-500);
+}
+
+.error-boundary__title {
+  color: var(--gray-900);
+}
+
+.error-boundary__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.error-boundary__button {
+  padding: 8px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: 999px;
+  color: var(--gray-700);
+}
