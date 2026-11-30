@@ -1,0 +1,33 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Coin Illustration" clip-path="url(#clip0_0_30)">
+<circle id="Ellipse" cx="70" cy="70" r="70" fill="#F2F4F6"/>
+<g id="icon/coin">
+<path id="Vector" d="M70 108.5C91.263 108.5 108.5 91.263 108.5 70C108.5 48.737 91.263 31.5 70 31.5C48.737 31.5 31.5 48.737 31.5 70C31.5 91.263 48.737 108.5 70 108.5Z" fill="url(#paint0_linear_0_30)"/>
+<path id="Vector_2" d="M106.225 70C106.225 90.0065 90.0065 106.225 70 106.225C49.9935 106.225 33.775 90.0065 33.775 70C33.775 49.9935 49.9935 33.775 70 33.775C90.0065 33.775 106.225 49.9935 106.225 70Z" stroke-width="3.85" stroke="#9AA3AD" stroke-opacity="0.75"/>
+<path id="Vector_3" d="M95.9 70C95.9 84.3042 84.3042 95.9 70 95.9C55.6958 95.9 44.1 84.3042 44.1 70C44.1 55.6958 55.6958 44.1 70 44.1C84.3042 44.1 95.9 55.6958 95.9 70Z" stroke-width="4.55" stroke="#6E767F"/>
+<path id="Vector_4" d="M70 54.6L74.375 65.625L85.4 70L74.375 74.375L70 85.4L65.625 74.375L54.6 70L65.625 65.625L70 54.6Z" fill="#E9EDF1"/>
+<path id="Vector_5" d="M47.6 58.1C50.2076 51.8696 55.0876 46.8645 61.25 44.1" stroke-width="4.55" stroke-linecap="round" stroke="white"/>
+</g>
+<g id="Frame">
+<path id="Vector_6" d="M18 23.6667L20.0833 29.9167L26.3333 32L20.0833 34.0833L18 40.3333L15.9167 34.0833L9.66667 32L15.9167 29.9167L18 23.6667Z" fill="#4E5968"/>
+</g>
+<g id="Frame_2">
+<path id="Vector_7" d="M126 15.3333L127.667 20.3333L132.667 22L127.667 23.6667L126 28.6667L124.333 23.6667L119.333 22L124.333 20.3333L126 15.3333Z" fill="#4E5968"/>
+</g>
+<g id="Frame_3">
+<path id="Vector_8" d="M136 98L138.5 105.5L146 108L138.5 110.5L136 118L133.5 110.5L126 108L133.5 105.5L136 98Z" fill="#4E5968"/>
+</g>
+<g id="Frame_4">
+<path id="Vector_9" d="M21 109.167L22.4583 113.542L26.8333 115L22.4583 116.458L21 120.833L19.5417 116.458L15.1667 115L19.5417 113.542L21 109.167Z" fill="#4E5968"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_30" x1="45.5" y1="35" x2="94.5" y2="105" gradientUnits="userSpaceOnUse">
+<stop stop-color="#525960"/>
+<stop offset="1" stop-color="#15181C"/>
+</linearGradient>
+<clipPath id="clip0_0_30">
+<rect width="140" height="140" fill="white"/>
+</clipPath>
+</defs>
+</svg>

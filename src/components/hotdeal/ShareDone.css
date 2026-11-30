@@ -1,0 +1,152 @@
+/* 핫딜 공유 완료 (피그마 4-4)
+ * 위쪽 96px = 피그마 150px - 상태 바 54px */
+
+.share-done {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 96px 24px 0;
+  background: var(--white);
+}
+
+.share-done__illustration {
+  flex-shrink: 0;
+  max-width: none;
+}
+
+.share-done__title {
+  margin-top: 24px;
+  color: var(--gray-900);
+}
+
+.share-done__coins {
+  margin-top: 8px;
+  color: var(--gray-700);
+}
+
+.share-done__coins strong {
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+/* ===== 다음 등급까지 ===== */
+
+.share-done__rank {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--gray-50);
+  color: var(--gray-700);
+}
+
+.share-done__rank-row,
+.share-done__rank-badges {
+  display: flex;
+  align-items: center;
+}
+
+.share-done__rank-row {
+  justify-content: space-between;
+}
+
+.share-done__rank-badges {
+  gap: 6px;
+}
+
+.share-done__chevron {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-done__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--gray-200);
+}
+
+.share-done__bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--rank-middle);
+}
+
+/* ===== 업적 ===== */
+
+.share-done__achievement {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--primary-100);
+}
+
+.share-done__trophy {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.share-done__achievement-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.share-done__achievement-label {
+  color: var(--primary-600);
+}
+
+.share-done__achievement-title {
+  color: var(--gray-900);
+}
+
+.share-done__reward {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--gray-800);
+}
+
+/* ===== 버튼 ===== */
+
+.share-done__bottom {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: auto -4px 0; /* 버튼 좌우 여백 20px */
+  padding: 24px 0 calc(45px + env(safe-area-inset-bottom));
+}
+
+.share-done__view {
+  width: 100%;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--primary-500);
+  color: var(--white);
+}
+
+.share-done__home {
+  color: var(--gray-700);
+}

@@ -99,6 +99,43 @@ export function createComment(dealId, { content, parentCommentId } = {}) {
   })
 }
 
+// 핫딜 글 올리기. 돌려주는 값: 새 글 번호
+// 올린 직후에는 보류(HOLD) 상태라 목록에 안 보이고, verifyDealPost 3가지를 모두 통과해야 등록(ACTIVE)된다
+// - storeId: 판매처를 찾지 못했으면 null
+// - photoFiles: 사진 파일들 (최대 10장, 한 장에 10MB, 없어도 됨)
+export async function uploadDealPost({
+  purchaseLink,
+  productName,
+  productPrice,
+  categoryId,
+  storeId,
+  content,
+  photoFiles,
+}) {
+  const formData = new FormData()
+  // 글 정보는 'request' 라는 이름의 JSON 조각으로 보낸다 (서버 명세)
+  formData.append(
+    'request',
+    new Blob(
+      [JSON.stringify({ purchaseLink, productName, productPrice, categoryId, storeId, content })],
+      { type: 'application/json' },
+    ),
+  )
+  photoFiles.forEach((file) => formData.append('files', file))
+
+  const data = await apiRequest('/api/v1/deal-posts', { method: 'POST', formData })
+  return data.dealPostId
+}
+
+// 올린 글 검증하기
+// type: 'link'(제휴·추천인 링크인지) | 'advertisement'(AI 광고글 판별) | 'reliability'(업로드자 신뢰도)
+// 돌려주는 값: { passed, isActive }. 떨어져도 오류가 아니라 passed: false 로 온다
+// isActive: 3가지를 모두 통과해서 등록됐는지
+export async function verifyDealPost(id, type) {
+  const data = await apiRequest(`/api/v1/deal-posts/${id}/verifications/${type}`, { method: 'POST' })
+  return { passed: data?.passed === true, isActive: data?.dealPostStatus === 'ACTIVE' }
+}
+
 // 서버 필드 이름 → 우리 화면(HotdealCard)에서 쓰는 이름
 function toHotdealCard(post) {
   return {

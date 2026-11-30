@@ -1,9 +1,13 @@
 // 4-1 핫딜 공유 화면 (주소: /hotdeal/share, 글쓰기 메뉴의 "핫딜 공유")
 // - 링크를 넣으면 서버가 판매처를 찾아 "✓ 쿠팡"처럼 보여 준다
 // - 링크·상품명·가격·카테고리를 채우면 "공유하기"를 누를 수 있다 (사진·내용은 선택)
+// - 공유하기 → 업로드 → 검증 3가지(4-3) → 서버가 등록됐다고 하면 완료(4-4)
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import CategorySheet from '../../components/hotdeal/CategorySheet.jsx'
+import ShareChecking from '../../components/hotdeal/ShareChecking.jsx'
+import ShareDone from '../../components/hotdeal/ShareDone.jsx'
+import { uploadDealPost, verifyDealPost } from '../../api/dealPosts.js'
 import { findStoreByLink } from '../../api/stores.js'
 import closeIcon from '../../assets/icons/close-x.svg'
 import cameraIcon from '../../assets/icons/camera-22.svg'
@@ -17,6 +21,9 @@ const MAX_PHOTOS = 10
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024
 const MAX_PRICE_DIGITS = 9 // 서버가 받을 수 있는 숫자(약 21억)를 넘지 않게
 const STORE_SEARCH_DELAY_MS = 400 // 입력을 멈추고 이만큼 지나면 판매처를 찾음
+
+// 검증 순서 (피그마 4-3)
+const VERIFICATIONS = ['link', 'advertisement', 'reliability']
 
 function isWebLink(text) {
   try {
@@ -98,6 +105,92 @@ function usePhotos() {
   return { photos, error, add, remove }
 }
 
+// 업로드와 검증
+// phase: 'form'(작성 중) | 'checking'(업로드·검증 중) | 'done'(등록됨)
+// step: 지금 하는 검증 순서(0~2), dealId: 올린 글 번호, problem: ShareChecking 참고
+const INITIAL_SHARE = { phase: 'form', step: 0, dealId: null, problem: null, uploadError: '' }
+
+function useShare() {
+  const navigate = useNavigate()
+  const [share, setShare] = useState(INITIAL_SHARE)
+  const isRunningRef = useRef(false) // 두 번 눌러도 한 번만 실행
+  const isMountedRef = useRef(false)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+
+  // 로그인이 풀렸으면 로그인 화면으로 보내고 true
+  const goLoginIfNeeded = (error) => {
+    if (error.status !== 401) return false
+    if (isMountedRef.current) navigate('/login', { replace: true })
+    return true
+  }
+
+  // startStep 부터 차례로 검증 (다시 시도할 때는 멈춘 곳부터, 글을 또 올리지 않음)
+  const verify = async (dealId, startStep) => {
+    let isActive = false
+    for (let step = startStep; step < VERIFICATIONS.length; step += 1) {
+      setShare({ ...INITIAL_SHARE, phase: 'checking', dealId, step })
+      try {
+        const result = await verifyDealPost(dealId, VERIFICATIONS[step])
+        if (!result.passed) {
+          setShare({ ...INITIAL_SHARE, phase: 'checking', dealId, step, problem: 'rejected' })
+          return
+        }
+        isActive = result.isActive
+      } catch (error) {
+        if (goLoginIfNeeded(error)) return
+        setShare({ ...INITIAL_SHARE, phase: 'checking', dealId, step, problem: 'error' })
+        return
+      }
+    }
+    // 모두 통과했어도 서버가 등록됐다고 할 때만 완료
+    const step = VERIFICATIONS.length - 1
+    setShare(
+      isActive
+        ? { ...INITIAL_SHARE, phase: 'done', dealId }
+        : { ...INITIAL_SHARE, phase: 'checking', dealId, step, problem: 'error' },
+    )
+  }
+
+  const run = async (task) => {
+    if (isRunningRef.current) return
+    isRunningRef.current = true
+    try {
+      await task()
+    } finally {
+      isRunningRef.current = false
+    }
+  }
+
+  const start = (post) =>
+    run(async () => {
+      setShare({ ...INITIAL_SHARE, phase: 'checking' })
+      let dealId
+      try {
+        dealId = await uploadDealPost(post)
+      } catch (error) {
+        if (goLoginIfNeeded(error)) return
+        // 쓰던 내용 그대로 작성 화면으로 돌아감
+        const uploadError =
+          error.status === 413
+            ? '사진 용량이 너무 커요. 사진을 줄여 주세요'
+            : '핫딜을 올리지 못했어요. 잠시 후 다시 시도해 주세요'
+        setShare({ ...INITIAL_SHARE, uploadError })
+        return
+      }
+      await verify(dealId, 0)
+    })
+
+  const retry = () => run(() => verify(share.dealId, share.step))
+
+  return { ...share, start, retry }
+}
+
 function HotdealSharePage() {
   const navigate = useNavigate()
   const { photos, error: photoError, add: addPhotos, remove: removePhoto } = usePhotos()
@@ -107,6 +200,7 @@ function HotdealSharePage() {
   const [category, setCategory] = useState(null) // { categoryId, categoryName }
   const [content, setContent] = useState('')
   const [isCategoryOpen, setIsCategoryOpen] = useState(false)
+  const { phase, step, dealId, problem, uploadError, start, retry } = useShare()
   const closeCategory = useCallback(() => setIsCategoryOpen(false), [])
 
   const trimmedLink = link.trim()
@@ -127,7 +221,34 @@ function HotdealSharePage() {
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    // TODO: 2단계 - 업로드 → 검증 3단계(4-3) → 완료(4-4)
+    if (!canShare) return
+    start({
+      purchaseLink: trimmedLink,
+      productName: productName.trim(),
+      productPrice: Number(price),
+      categoryId: category.categoryId,
+      storeId: store?.id ?? null,
+      content: content.trim(),
+      photoFiles: photos.map((photo) => photo.file),
+    })
+  }
+
+  // 화면이 바뀌면 맨 위부터 보이게
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [phase])
+
+  // replace: 뒤로 가기를 눌러도 다 쓴 작성 화면으로 돌아오지 않게
+  const goHome = () => navigate('/home', { replace: true })
+
+  if (phase === 'checking') {
+    return <ShareChecking step={step} problem={problem} onRetry={retry} onHome={goHome} />
+  }
+
+  if (phase === 'done') {
+    return (
+      <ShareDone onViewPost={() => navigate(`/hotdeal/${dealId}`, { replace: true })} onHome={goHome} />
+    )
   }
 
   return (
@@ -253,6 +374,11 @@ function HotdealSharePage() {
 
         {/* ===== 하단 바 ===== */}
         <div className="share__bottom">
+          {uploadError && (
+            <p className="share__upload-error text-caption-12-medium" role="alert">
+              {uploadError}
+            </p>
+          )}
           <p className="share__reward text-label-13-medium">
             <img src={coinIcon} alt="" />
             <span>

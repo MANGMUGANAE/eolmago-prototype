@@ -239,6 +239,10 @@
   background: var(--white);
 }
 
+.share__upload-error {
+  color: var(--red-500);
+}
+
 .share__reward {
   display: flex;
   align-items: center;
