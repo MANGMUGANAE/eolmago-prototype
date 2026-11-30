@@ -1,0 +1,137 @@
+/* 신고 바텀시트 (피그마 3-2 · 3-3) */
+
+.report-sheet__dim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+
+.report-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 41;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px; /* 앱 폭 (index.css 의 #root 와 같음) */
+  max-height: 90svh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px calc(34px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--white);
+  animation: report-sheet-up 0.2s ease-out;
+}
+
+/* 화면이 낮아서 스크롤이 생겨도 안쪽이 눌려서 찌그러지지 않게 */
+.report-sheet > * {
+  flex-shrink: 0;
+}
+
+@keyframes report-sheet-up {
+  from {
+    transform: translate(-50%, 100%);
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}
+
+.report-sheet__handle {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  margin-bottom: 18px;
+  border-radius: 3px;
+  background: var(--gray-300);
+}
+
+.report-sheet__title {
+  color: var(--gray-900);
+}
+
+.report-sheet__description {
+  margin: 6px 0 14px;
+  color: var(--gray-700);
+}
+
+.report-sheet__option {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gray-900);
+  cursor: pointer;
+}
+
+/* 라디오 버튼: 브라우저 기본 모양을 지우고 피그마 모양으로 */
+.report-sheet__radio {
+  appearance: none;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid var(--gray-300);
+  border-radius: 50%;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.report-sheet__radio:checked {
+  border: 7px solid var(--primary-500); /* 가운데 8px 흰 점만 남김 */
+}
+
+.report-sheet__radio:focus-visible {
+  outline: 2px solid var(--primary-200);
+  outline-offset: 2px;
+}
+
+.report-sheet__detail {
+  padding: 12px 14px 10px;
+  border: 1.5px solid var(--primary-500);
+  border-radius: 12px;
+}
+
+.report-sheet__detail-input {
+  display: block;
+  width: 100%;
+  height: 66px;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-family: inherit;
+  color: var(--gray-900);
+}
+
+.report-sheet__detail-input::placeholder {
+  color: var(--gray-400);
+}
+
+.report-sheet__detail-count {
+  margin-top: 6px;
+  color: var(--gray-400);
+  text-align: right;
+}
+
+.report-sheet__notice {
+  margin-top: 10px;
+  color: var(--red-500);
+}
+
+.report-sheet__submit {
+  width: 100%;
+  height: 54px;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: var(--gray-900);
+  color: var(--white);
+}
+
+.report-sheet__submit:disabled {
+  background: var(--gray-300);
+}

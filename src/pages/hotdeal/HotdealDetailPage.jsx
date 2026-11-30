@@ -10,6 +10,7 @@ import RankBadge from '../../components/common/RankBadge.jsx'
 import CommentItem from '../../components/common/CommentItem.jsx'
 import MarketPriceSheet from '../../components/hotdeal/MarketPriceSheet.jsx'
 import MoreMenu from '../../components/hotdeal/MoreMenu.jsx'
+import ReportSheet from '../../components/hotdeal/ReportSheet.jsx'
 import chevronRight14Icon from '../../assets/icons/chevron-right-14.svg'
 import { createComment, getDealPost, reactToDealPost } from '../../api/dealPosts.js'
 import externalLinkIcon from '../../assets/icons/external-link.svg'
@@ -281,6 +282,14 @@ function HotdealDetailPage() {
   // 더보기 메뉴 (피그마 3-1)
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false)
   const closeMoreMenu = useCallback(() => setIsMoreMenuOpen(false), [])
+
+  // 신고 바텀시트 (피그마 3-2 · 3-3)
+  const [isReportSheetOpen, setIsReportSheetOpen] = useState(false)
+  const closeReportSheet = useCallback(() => setIsReportSheetOpen(false), [])
+  const openReportSheet = () => {
+    closeMoreMenu()
+    setIsReportSheetOpen(true)
+  }
 
   // 상세 화면에 들어오면 맨 위부터 보이게
   useEffect(() => {
@@ -561,11 +570,13 @@ function HotdealDetailPage() {
       </div>
 
       {/* ===== 더보기 메뉴 ===== */}
-      {/* TODO: 상세 응답에 내 글 여부가 생기면 isMine 을 넘기고 삭제 API 연결 (지우기 전에 확인 받기)
-          TODO: 3-2 신고 사유 화면·신고 API가 생기면 onReport 연결 (지금은 메뉴만 닫힘) */}
+      {/* TODO: 상세 응답에 내 글 여부가 생기면 isMine 을 넘기고 삭제 API 연결 (지우기 전에 확인 받기) */}
       {isMoreMenuOpen && (
-        <MoreMenu onReport={closeMoreMenu} onDelete={closeMoreMenu} onClose={closeMoreMenu} />
+        <MoreMenu onReport={openReportSheet} onDelete={closeMoreMenu} onClose={closeMoreMenu} />
       )}
+
+      {/* ===== 신고 바텀시트 ===== */}
+      {isReportSheetOpen && <ReportSheet onClose={closeReportSheet} />}
 
       {/* ===== 시세확인 바텀시트 (열 때마다 새로 불러옴) ===== */}
       {isPriceSheetOpen && (
