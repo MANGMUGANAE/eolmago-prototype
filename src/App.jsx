@@ -11,6 +11,7 @@ import HotdealSharePage from './pages/hotdeal/HotdealSharePage.jsx'
 import HotdealDetailPage from './pages/hotdeal/HotdealDetailPage.jsx'
 import SearchResultPage from './pages/home/SearchResultPage.jsx'
 import NotificationsPage from './pages/home/NotificationsPage.jsx'
+import MyPage from './pages/my/MyPage.jsx'
 
 function App() {
   const { pathname } = useLocation()
@@ -31,6 +32,7 @@ function App() {
         <Route path="/hotdeal/share" element={<HotdealSharePage />} />
         {/* :id 자리에 핫딜 번호가 들어감 (예: /hotdeal/3) */}
         <Route path="/hotdeal/:id" element={<HotdealDetailPage />} />
+        <Route path="/my" element={<MyPage />} />
       </Routes>
     </ErrorBoundary>
   )

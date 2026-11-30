@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/coin">
+<path id="Vector" d="M18 34.5C27.1127 34.5 34.5 27.1127 34.5 18C34.5 8.8873 27.1127 1.5 18 1.5C8.8873 1.5 1.5 8.8873 1.5 18C1.5 27.1127 8.8873 34.5 18 34.5Z" fill="url(#paint0_linear_0_59)"/>
+<path id="Vector_2" d="M33.525 18C33.525 26.5742 26.5742 33.525 18 33.525C9.42578 33.525 2.475 26.5742 2.475 18C2.475 9.42578 9.42578 2.475 18 2.475C26.5742 2.475 33.525 9.42578 33.525 18Z" stroke-width="1.65" stroke="#9AA3AD" stroke-opacity="0.75"/>
+<path id="Vector_3" d="M29.1 18C29.1 24.1304 24.1304 29.1 18 29.1C11.8696 29.1 6.9 24.1304 6.9 18C6.9 11.8696 11.8696 6.9 18 6.9C24.1304 6.9 29.1 11.8696 29.1 18Z" stroke-width="1.95" stroke="#6E767F"/>
+<path id="Vector_4" d="M18 11.4L19.875 16.125L24.6 18L19.875 19.875L18 24.6L16.125 19.875L11.4 18L16.125 16.125L18 11.4Z" fill="#E9EDF1"/>
+<path id="Vector_5" d="M8.4 12.9C9.51755 10.2298 11.609 8.08478 14.25 6.9" stroke-width="1.95" stroke-linecap="round" stroke="white"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_59" x1="7.5" y1="3" x2="28.5" y2="33" gradientUnits="userSpaceOnUse">
+<stop stop-color="#525960"/>
+<stop offset="1" stop-color="#15181C"/>
+</linearGradient>
+</defs>
+</svg>

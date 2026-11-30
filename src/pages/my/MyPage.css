@@ -1,0 +1,178 @@
+/* 7-1 마이 (위쪽 6px = 피그마 60px - 상태 바 54px) */
+
+.my {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 20px 100px; /* 아래 100px: 떠 있는 탭 바에 로그아웃이 가리지 않게 */
+  background: var(--gray-100);
+  color: var(--gray-900);
+}
+
+.my__title {
+  padding-bottom: 4px;
+}
+
+.my__card {
+  width: 100%;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: var(--white);
+  text-align: left;
+}
+
+.my__chevron {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== 프로필 ===== */
+
+.my__profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+
+.my__avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+
+.my__name-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 닉네임이 길면 등급 배지를 밀어내지 않고 … 으로 줄임 */
+.my__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== 짠돌주화 ===== */
+
+.my__wallet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 14px 18px;
+}
+
+.my__wallet-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.my__wallet-label {
+  color: var(--gray-500);
+}
+
+/* ===== 업적 ===== */
+
+.my__achievements {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 14px 16px 18px;
+  white-space: nowrap;
+}
+
+.my__badge {
+  padding: 1px 6px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.my__badge--reward {
+  background: var(--red-500);
+  color: var(--white);
+}
+
+/* 승급 배지 색은 토큰에 없어서 피그마 값을 그대로 사용 */
+.my__badge--promotion {
+  background: #f0eefe;
+  color: #4b3cc4;
+  /* 좁은 화면에서는 이 배지만 … 으로 줄임 */
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my__see-all {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: auto;
+  color: var(--gray-500);
+}
+
+/* ===== 메뉴 ===== */
+
+.my__group-title {
+  padding: 4px 0 0 6px;
+  margin-bottom: 8px;
+}
+
+.my__menu {
+  padding: 6px 0;
+}
+
+.my__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 14px 13px 18px;
+  text-align: left;
+}
+
+/* ===== 피드백 · 로그아웃 ===== */
+
+.my__feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--primary-100);
+}
+
+.my__feedback-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.my__feedback-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.my__feedback-description {
+  color: var(--gray-700);
+}
+
+/* 로그아웃 배경은 토큰에 없어서 피그마 값을 그대로 사용 */
+.my__logout {
+  padding: 16px 0;
+  background: #ebedf0;
+  text-align: center;
+}
