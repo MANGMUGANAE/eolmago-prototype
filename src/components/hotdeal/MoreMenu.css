@@ -1,0 +1,68 @@
+/* 3-1 더보기 메뉴 (시세확인 바텀시트와 같은 층: 어두운 배경 40, 내용 41) */
+
+.more-menu__dim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* 앱 폭만큼의 빈 상자. 동그라미와 카드를 앱 오른쪽 끝에 맞추기 위한 것 */
+.more-menu {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 41;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px; /* 앱 폭 (index.css 의 #root 와 같음) */
+}
+
+.more-menu__pressed {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.more-menu__card {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  width: 196px;
+  padding: 6px 0;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.more-menu__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  color: var(--red-500);
+  text-align: left;
+}
+
+/* 아이콘 20 × 20 자리 */
+.more-menu__icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 깃발은 피그마에서 가운데가 아니라 왼쪽으로 조금 치우쳐 있음 */
+.more-menu__icon--report img {
+  transform: translate(-1.25px, 0.42px);
+}

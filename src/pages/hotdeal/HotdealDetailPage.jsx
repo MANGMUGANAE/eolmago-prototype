@@ -9,6 +9,7 @@ import { useNavigate, useParams } from 'react-router'
 import RankBadge from '../../components/common/RankBadge.jsx'
 import CommentItem from '../../components/common/CommentItem.jsx'
 import MarketPriceSheet from '../../components/hotdeal/MarketPriceSheet.jsx'
+import MoreMenu from '../../components/hotdeal/MoreMenu.jsx'
 import chevronRight14Icon from '../../assets/icons/chevron-right-14.svg'
 import { createComment, getDealPost, reactToDealPost } from '../../api/dealPosts.js'
 import externalLinkIcon from '../../assets/icons/external-link.svg'
@@ -277,6 +278,10 @@ function HotdealDetailPage() {
   // useCallback: 시트 안에서 닫기 함수를 기준으로 Esc 감지를 다시 걸지 않게 같은 함수를 유지
   const closePriceSheet = useCallback(() => setIsPriceSheetOpen(false), [])
 
+  // 더보기 메뉴 (피그마 3-1)
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false)
+  const closeMoreMenu = useCallback(() => setIsMoreMenuOpen(false), [])
+
   // 상세 화면에 들어오면 맨 위부터 보이게
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -399,8 +404,13 @@ function HotdealDetailPage() {
             <button type="button" className="hotdeal-detail__nav-button" aria-label="공유하기">
               <img src={shareIcon} alt="" />
             </button>
-            {/* TODO: 3-1 더보기 메뉴(신고·내 글 삭제 등)를 만들면 연결 */}
-            <button type="button" className="hotdeal-detail__nav-button" aria-label="더보기">
+            <button
+              type="button"
+              className="hotdeal-detail__nav-button"
+              aria-label="더보기"
+              aria-expanded={isMoreMenuOpen}
+              onClick={() => setIsMoreMenuOpen(true)}
+            >
               <img src={moreIcon} alt="" />
             </button>
           </div>
@@ -549,6 +559,13 @@ function HotdealDetailPage() {
           error={commentError}
         />
       </div>
+
+      {/* ===== 더보기 메뉴 ===== */}
+      {/* TODO: 상세 응답에 내 글 여부가 생기면 isMine 을 넘기고 삭제 API 연결 (지우기 전에 확인 받기)
+          TODO: 3-2 신고 사유 화면·신고 API가 생기면 onReport 연결 (지금은 메뉴만 닫힘) */}
+      {isMoreMenuOpen && (
+        <MoreMenu onReport={closeMoreMenu} onDelete={closeMoreMenu} onClose={closeMoreMenu} />
+      )}
 
       {/* ===== 시세확인 바텀시트 (열 때마다 새로 불러옴) ===== */}
       {isPriceSheetOpen && (
