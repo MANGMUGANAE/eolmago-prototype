@@ -1,0 +1,25 @@
+/* 없는 주소 안내 (피그마에 없어서 화면 오류 안내와 비슷하게 정함) */
+
+.not-found {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 20px 100px; /* 아래 100px: 떠 있는 탭 바 자리 */
+  text-align: center;
+  color: var(--gray-500);
+}
+
+.not-found__title {
+  color: var(--gray-900);
+}
+
+.not-found__button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: 999px;
+  color: var(--gray-700);
+}

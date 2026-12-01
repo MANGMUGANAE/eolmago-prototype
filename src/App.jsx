@@ -13,6 +13,7 @@ import SearchResultPage from './pages/home/SearchResultPage.jsx'
 import NotificationsPage from './pages/home/NotificationsPage.jsx'
 import AlertSettingsPage from './pages/my/AlertSettingsPage.jsx'
 import MyPage from './pages/my/MyPage.jsx'
+import NotFoundPage from './pages/common/NotFoundPage.jsx'
 
 function App() {
   const { pathname } = useLocation()
@@ -35,6 +36,8 @@ function App() {
         <Route path="/hotdeal/:id" element={<HotdealDetailPage />} />
         <Route path="/my" element={<MyPage />} />
         <Route path="/my/alerts" element={<AlertSettingsPage />} />
+        {/* 위에 없는 모든 주소 */}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </ErrorBoundary>
   )
