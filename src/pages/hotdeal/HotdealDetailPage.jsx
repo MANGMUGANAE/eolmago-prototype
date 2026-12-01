@@ -28,7 +28,16 @@ import chevronRightIcon from '../../assets/icons/chevron-right-18.svg'
 import thumbUpIcon from '../../assets/icons/thumb-up-18.svg'
 import thumbDownIcon from '../../assets/icons/thumb-down-18.svg'
 import { formatPrice } from '../../utils/price.js'
+import { shareLink } from '../../utils/share.js'
 import './HotdealDetailPage.css'
+
+// 화면 아래에 잠깐 뜨는 안내 (신고는 피그마 2-2-2, 공유는 피그마에 없어서 임의로 정함)
+const TOASTS = {
+  reported: { type: 'success', message: '신고가 접수됐어요. 확인 후 조치할게요' },
+  alreadyReported: { type: 'info', message: '이미 신고한 핫딜이에요' },
+  copied: { type: 'success', message: '링크를 복사했어요' },
+  shareFailed: { type: 'info', message: '링크를 복사하지 못했어요' },
+}
 
 // 25400 → "25,400"
 const formatNumber = (value) => value.toLocaleString('ko-KR')
@@ -301,14 +310,33 @@ function HotdealDetailPage() {
   // 신고 바텀시트 (피그마 3-2 · 3-3)
   const [isReportSheetOpen, setIsReportSheetOpen] = useState(false)
   const closeReportSheet = useCallback(() => setIsReportSheetOpen(false), [])
-  // 신고 결과 안내 (피그마 2-2-2 두 가지)
-  // key: 같은 화면에서 또 신고하면 숫자가 바뀌어 새로 뜸 / isNew: 새로 접수됐는지, 이미 신고한 글인지
-  const [reportToast, setReportToast] = useState(null) // { key, isNew } 또는 null(안 보임)
-  const closeReportToast = useCallback(() => setReportToast(null), [])
+  // 안내 토스트. key: 이어서 또 띄우면 숫자가 바뀌어 새로 뜸, name: TOASTS 의 이름
+  const [toast, setToast] = useState(null) // { key, name } 또는 null(안 보임)
+  const closeToast = useCallback(() => setToast(null), [])
+  const showToast = (name) => setToast((prev) => ({ key: (prev?.key ?? 0) + 1, name }))
+
   const handleReported = (isNew) => {
     closeReportSheet()
-    setReportToast((prev) => ({ key: (prev?.key ?? 0) + 1, isNew }))
+    showToast(isNew ? 'reported' : 'alreadyReported')
   }
+
+  // 공유하기: 휴대폰이면 공유 창, PC면 주소 복사
+  const isSharingRef = useRef(false) // 공유 창이 열려 있는 동안 또 누르는 것 막기
+  const handleShare = async () => {
+    if (isSharingRef.current) return
+    isSharingRef.current = true
+    const { id: dealId, title, price } = result.deal
+    const outcome = await shareLink({
+      title,
+      text: `${title} · ${formatPrice(price)}`,
+      // 주소 뒤에 붙은 다른 값은 빼고 글 주소만 공유
+      url: `${window.location.origin}/hotdeal/${dealId}`,
+    })
+    isSharingRef.current = false
+    if (outcome === 'copied') showToast('copied')
+    if (outcome === 'failed') showToast('shareFailed')
+  }
+
   const openReportSheet = () => {
     closeMoreMenu()
     setIsReportSheetOpen(true)
@@ -432,8 +460,12 @@ function HotdealDetailPage() {
             <img src={backIcon} alt="" />
           </button>
           <div className="hotdeal-detail__nav-actions">
-            {/* TODO: 공유 기능 */}
-            <button type="button" className="hotdeal-detail__nav-button" aria-label="공유하기">
+            <button
+              type="button"
+              className="hotdeal-detail__nav-button"
+              aria-label="공유하기"
+              onClick={handleShare}
+            >
               <img src={shareIcon} alt="" />
             </button>
             <button
@@ -618,14 +650,8 @@ function HotdealDetailPage() {
       {isReportSheetOpen && (
         <ReportSheet dealId={deal.id} onReported={handleReported} onClose={closeReportSheet} />
       )}
-      {reportToast && (
-        <Toast
-          key={reportToast.key}
-          type={reportToast.isNew ? 'success' : 'info'}
-          message={reportToast.isNew ? '신고가 접수됐어요. 확인 후 조치할게요' : '이미 신고한 핫딜이에요'}
-          onClose={closeReportToast}
-        />
-      )}
+
+      {toast && <Toast key={toast.key} {...TOASTS[toast.name]} onClose={closeToast} />}
 
       {/* ===== 시세확인 바텀시트 (열 때마다 새로 불러옴) ===== */}
       {isPriceSheetOpen && (
