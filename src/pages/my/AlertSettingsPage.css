@@ -1,0 +1,216 @@
+/* 7-4 알림 설정 */
+
+.alert-settings {
+  min-height: 100svh;
+  background: var(--gray-100);
+  color: var(--gray-900);
+}
+
+/* ===== 위쪽 줄 (항상 화면 맨 위) ===== */
+
+.alert-settings__nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px 0 16px;
+  background: var(--gray-100);
+}
+
+/* 양쪽 80px 칸: 제목이 가운데 오도록 */
+.alert-settings__nav-side {
+  width: 80px;
+  display: flex;
+}
+
+.alert-settings__back {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.alert-settings__back img {
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 9px;
+  height: 16px;
+  max-width: none;
+}
+
+.alert-settings__content {
+  padding: 8px 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* ===== 푸시 알림 ===== */
+
+.alert-settings__push {
+  height: 61px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 0 16px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.alert-settings__toggle {
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  cursor: default;
+}
+
+/* ===== 카드 · 칩 ===== */
+
+.alert-settings__heading {
+  padding: 22px 0 10px 4px;
+}
+
+.alert-settings__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.alert-settings__card--category {
+  padding-bottom: 16px;
+}
+
+.alert-settings__category {
+  padding: 6px 9px 6px 12px;
+  border-radius: 16px;
+  background: var(--gray-100);
+  color: var(--gray-700);
+}
+
+.alert-settings__category--on {
+  background: var(--primary-100);
+  color: var(--primary-600);
+}
+
+.alert-settings__keyword {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 16px;
+  background: var(--primary-100);
+  color: var(--primary-600);
+}
+
+/* 긴 키워드는 … 으로 줄임 */
+.alert-settings__keyword-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alert-settings__remove {
+  position: relative;
+  flex-shrink: 0;
+  width: 13px;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 13px 는 손가락으로 누르기 작아서, 보이지 않게 누르는 자리만 넓힘 */
+.alert-settings__remove::after {
+  content: '';
+  position: absolute;
+  inset: -9px -10px;
+}
+
+/* ===== 키워드 추가 ===== */
+
+.alert-settings__add,
+.alert-settings__form {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--gray-300);
+  border-radius: 17px;
+  color: var(--gray-700);
+}
+
+.alert-settings__add {
+  gap: 4px;
+  padding: 6px 12px 6px 10px;
+}
+
+.alert-settings__add-icon {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alert-settings__form {
+  max-width: 100%;
+  padding: 0 12px;
+}
+
+.alert-settings__form:focus-within {
+  border-color: var(--primary-500);
+}
+
+.alert-settings__input {
+  width: 120px;
+  min-width: 0;
+  height: 31px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--gray-900);
+}
+
+.alert-settings__input::placeholder {
+  color: var(--gray-400);
+}
+
+.alert-settings__submit {
+  flex-shrink: 0;
+  height: 31px;
+  padding-left: 8px;
+  color: var(--primary-600);
+}
+
+.alert-settings__submit:disabled {
+  color: var(--gray-400);
+}
+
+/* ===== 안내 (피그마에 없어서 임의로 정함) ===== */
+
+.alert-settings__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 0;
+  color: var(--gray-500);
+}
+
+.alert-settings__retry {
+  padding: 8px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--gray-700);
+}
+
+.alert-settings__save-error {
+  padding: 10px 4px 0;
+  color: var(--red-500);
+}

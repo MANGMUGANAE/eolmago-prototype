@@ -22,10 +22,9 @@ const EXAMPLE = {
 }
 
 // to 가 없는 메뉴는 아직 화면이 없어서 눌러도 이동하지 않는다
-// TODO: 7-4 알림 설정 화면을 만들면 to 를 추가
 const MENU_GROUPS = [
   { title: '내가 쓴 글', items: [{ label: '내가 쓴 핫딜' }, { label: '내 질문 · 답변' }] },
-  { title: '알림', items: [{ label: '알림 설정' }] },
+  { title: '알림', items: [{ label: '알림 설정', to: '/my/alerts' }] },
   { title: '고객센터', items: [{ label: '1:1 문의하기' }, { label: '내 문의 내역' }, { label: '공지사항' }] },
 ]
 
