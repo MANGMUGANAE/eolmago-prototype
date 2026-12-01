@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import RankBadge from '../../components/common/RankBadge.jsx'
+import Toast from '../../components/common/Toast.jsx'
 import CommentItem from '../../components/common/CommentItem.jsx'
 import MarketPriceSheet from '../../components/hotdeal/MarketPriceSheet.jsx'
 import MoreMenu from '../../components/hotdeal/MoreMenu.jsx'
@@ -286,6 +287,13 @@ function HotdealDetailPage() {
   // 신고 바텀시트 (피그마 3-2 · 3-3)
   const [isReportSheetOpen, setIsReportSheetOpen] = useState(false)
   const closeReportSheet = useCallback(() => setIsReportSheetOpen(false), [])
+  // 신고 접수 안내 (피그마 2-2-2). 같은 화면에서 또 신고하면 숫자가 바뀌어 새로 뜸 (0이면 안 보임)
+  const [reportToastKey, setReportToastKey] = useState(0)
+  const closeReportToast = useCallback(() => setReportToastKey(0), [])
+  const handleReported = () => {
+    closeReportSheet()
+    setReportToastKey((key) => key + 1)
+  }
   const openReportSheet = () => {
     closeMoreMenu()
     setIsReportSheetOpen(true)
@@ -576,7 +584,16 @@ function HotdealDetailPage() {
       )}
 
       {/* ===== 신고 바텀시트 ===== */}
-      {isReportSheetOpen && <ReportSheet onClose={closeReportSheet} />}
+      {isReportSheetOpen && (
+        <ReportSheet dealId={deal.id} onReported={handleReported} onClose={closeReportSheet} />
+      )}
+      {reportToastKey > 0 && (
+        <Toast
+          key={reportToastKey}
+          message="신고가 접수됐어요. 확인 후 조치할게요"
+          onClose={closeReportToast}
+        />
+      )}
 
       {/* ===== 시세확인 바텀시트 (열 때마다 새로 불러옴) ===== */}
       {isPriceSheetOpen && (

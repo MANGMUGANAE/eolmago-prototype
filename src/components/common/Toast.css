@@ -1,0 +1,22 @@
+/* 토스트: 하단 고정 바(100px) 바로 위 12px (피그마 2-2-2) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 112px;
+  z-index: 30; /* 하단 바(20)보다 위, 바텀시트(40)보다 아래 */
+  transform: translateX(-50%);
+  width: calc(min(100vw, 430px) - 40px);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--gray-900);
+  color: var(--white);
+  pointer-events: none; /* 떠 있는 동안 뒤쪽을 누르는 데 방해되지 않게 */
+}
+
+.toast img {
+  flex-shrink: 0;
+}

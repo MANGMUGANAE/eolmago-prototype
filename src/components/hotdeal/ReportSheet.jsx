@@ -1,14 +1,17 @@
 // 신고 바텀시트 (피그마 3-2 사유 선택 · 3-3 기타 직접 작성)
-// 사용 예) {isOpen && <ReportSheet onClose={…} />}
+// 사용 예) {isOpen && <ReportSheet dealId={3} onReported={…} onClose={…} />}
+// - 신고가 접수되면 onReported 를 부른다 (시트 닫기·접수 안내는 부르는 쪽에서)
 // - "기타"를 고르면 직접 적는 칸이 나오고, 적어야 신고하기 버튼이 켜짐
 // - 어두운 배경을 누르거나 Esc 를 누르면 닫힘. onClose 는 useCallback 으로 감싸서 넘길 것
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { reportDealPost } from '../../api/reports.js'
 import './ReportSheet.css'
 
 const OTHER = 'other'
 const MAX_DETAIL_LENGTH = 200
 
-// id 는 화면에서만 쓰는 이름. 신고 API가 나오면 서버 값으로 바꿀 것
+// id 는 화면에서만 쓰는 이름. 서버에는 label 문장을 보낸다 (기타는 직접 쓴 글)
 const REASONS = [
   { id: 'ad', label: '광고·홍보성 글이에요' },
   { id: 'wrong-info', label: '가격이나 정보가 사실과 달라요' },
@@ -17,15 +20,26 @@ const REASONS = [
   { id: OTHER, label: '기타' },
 ]
 
-function ReportSheet({ onClose }) {
+function ReportSheet({ dealId, onReported, onClose }) {
+  const navigate = useNavigate()
   const [reason, setReason] = useState(REASONS[0].id) // 피그마처럼 첫 번째가 골라진 채로 시작
   const [detail, setDetail] = useState('')
   const [notice, setNotice] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  const isSendingRef = useRef(false) // 아주 빠르게 두 번 눌러도 한 번만 보냄
+  const isMountedRef = useRef(false)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
 
   // 열려 있는 동안: Esc 로 닫기, 뒤 화면이 스크롤되지 않게 막기
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !isSendingRef.current) onClose()
     }
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -39,16 +53,36 @@ function ReportSheet({ onClose }) {
   const isOther = reason === OTHER
   const canSubmit = !isOther || detail.trim() !== ''
 
-  // TODO: 신고 API가 생기면 reason·detail 을 보내고, 성공하면 닫은 뒤 2-2-2 신고 접수 토스트 보여 주기
-  // 지금은 접수된 것처럼 보이지 않도록 시트를 닫지 않고 알려 줌
-  const handleSubmit = (event) => {
+  // 보내는 중에는 닫지 않음 (실패 안내를 못 보고 지나치지 않게)
+  const handleDimClick = () => {
+    if (!isSending) onClose()
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setNotice('아직 신고를 접수할 수 없어요')
+    if (!canSubmit || isSendingRef.current) return
+
+    const content = isOther ? detail.trim() : REASONS.find((item) => item.id === reason).label
+    isSendingRef.current = true
+    setIsSending(true)
+    setNotice('')
+    try {
+      await reportDealPost(dealId, content)
+      if (isMountedRef.current) onReported()
+    } catch (error) {
+      if (!isMountedRef.current) return
+      if (error.status === 401) navigate('/login', { replace: true })
+      else if (error.status === 404) setNotice('신고할 글을 찾을 수 없어요')
+      else setNotice('신고를 접수하지 못했어요. 잠시 후 다시 시도해 주세요')
+    } finally {
+      isSendingRef.current = false
+      setIsSending(false)
+    }
   }
 
   return (
     <>
-      <button type="button" className="report-sheet__dim" aria-label="신고 닫기" onClick={onClose} />
+      <button type="button" className="report-sheet__dim" aria-label="신고 닫기" onClick={handleDimClick} />
 
       <form
         className="report-sheet"
@@ -77,6 +111,7 @@ function ReportSheet({ onClose }) {
                 name="report-reason"
                 value={id}
                 checked={reason === id}
+                disabled={isSending}
                 onChange={() => {
                   setReason(id)
                   setNotice('')
@@ -94,6 +129,7 @@ function ReportSheet({ onClose }) {
               className="report-sheet__detail-input text-body-15-regular"
               value={detail}
               maxLength={MAX_DETAIL_LENGTH}
+              disabled={isSending}
               placeholder="신고 사유를 직접 적어주세요"
               aria-label="신고 사유 직접 작성"
               onChange={(event) => {
@@ -113,8 +149,8 @@ function ReportSheet({ onClose }) {
           </p>
         )}
 
-        <button type="submit" className="report-sheet__submit text-heading-16-bold" disabled={!canSubmit}>
-          신고하기
+        <button type="submit" className="report-sheet__submit text-heading-16-bold" disabled={!canSubmit || isSending}>
+          {isSending ? '접수 중…' : '신고하기'}
         </button>
       </form>
     </>
