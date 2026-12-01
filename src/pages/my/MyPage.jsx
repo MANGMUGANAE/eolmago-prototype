@@ -1,8 +1,10 @@
 // 7-1 마이 화면 (주소: /my, 탭 바의 "마이")
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import BottomTabBar from '../../components/common/BottomTabBar.jsx'
 import RankBadge from '../../components/common/RankBadge.jsx'
 import { clearTokens, getAccessToken } from '../../api/auth.js'
+import { getMyInfo } from '../../api/users.js'
 import avatarPlaceholder from '../../assets/profile/avatar-placeholder-56.svg'
 import coinIcon from '../../assets/icons/coin-36.svg'
 import chevron16Icon from '../../assets/icons/chevron-right-16-gray500.svg'
@@ -10,16 +12,6 @@ import chevron18Icon from '../../assets/icons/chevron-right-18.svg'
 import chevron20Icon from '../../assets/icons/chevron-right-20.svg'
 import feedbackIcon from '../../assets/icons/feedback-22.svg'
 import './MyPage.css'
-
-// ⚠️ 피그마 예시 값. 누구에게나 똑같이 나온다
-// TODO: 내 정보·짠돌주화·업적 API가 생기면 서버 값으로 교체
-const EXAMPLE = {
-  nickname: '짠돌이자취러',
-  rank: 'BEGINNER',
-  coins: 120,
-  rewardCount: 1,
-  promotion: '2/3',
-}
 
 // to 가 없는 메뉴는 아직 화면이 없어서 눌러도 이동하지 않는다
 const MENU_GROUPS = [
@@ -57,8 +49,63 @@ function MenuRow({ label, to }) {
   )
 }
 
+// 프로필 카드와 짠돌주화 카드. 불러오는 중에는 글자 자리를 비워 둠 (카드 크기는 그대로)
+function MyInfoCards({ info }) {
+  return (
+    <>
+      <button type="button" className="my__card my__profile" aria-busy={!info}>
+        <img
+          className={`my__avatar ${info?.imageUrl ? 'my__avatar--photo' : ''}`}
+          src={info?.imageUrl ?? avatarPlaceholder}
+          alt=""
+        />
+        <span className="my__name-row">
+          <span className="my__name text-heading-18-bold">{info?.nickname}</span>
+          {info && <RankBadge rank={info.rank} />}
+        </span>
+        <Chevron icon={chevron20Icon} size={20} />
+      </button>
+
+      <div className="my__card my__wallet">
+        <img src={coinIcon} alt="" />
+        <p className="my__wallet-text">
+          <span className="my__wallet-label text-caption-12-regular">보유 짠돌주화</span>
+          <span className="my__coins text-heading-18-bold">
+            {info && `${info.coins.toLocaleString('ko-KR')}개`}
+          </span>
+        </p>
+      </div>
+    </>
+  )
+}
+
 function MyPage() {
   const navigate = useNavigate()
+  const [state, setState] = useState({ info: null, hasError: false })
+  const [retryCount, setRetryCount] = useState(0)
+
+  // 내 정보 불러오기 (로그인하지 않았으면 아래에서 로그인 화면으로 보냄)
+  useEffect(() => {
+    if (!getAccessToken()) return
+    let ignore = false
+    getMyInfo()
+      .then((info) => {
+        if (!ignore) setState({ info, hasError: false })
+      })
+      .catch((error) => {
+        if (ignore) return
+        if (error.status === 401) navigate('/login', { replace: true })
+        else setState({ info: null, hasError: true })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [retryCount, navigate])
+
+  const handleRetry = () => {
+    setState({ info: null, hasError: false })
+    setRetryCount((count) => count + 1)
+  }
 
   // 이 기기에 저장된 토큰을 지우고 로그인 화면으로
   // TODO: 로그아웃 API가 생기면 서버의 리프레시 토큰도 함께 없애기
@@ -75,31 +122,20 @@ function MyPage() {
       <h1 className="my__title text-title-28-bold">마이</h1>
 
       {/* ===== 프로필 · 짠돌주화 · 업적 ===== */}
-      <button type="button" className="my__card my__profile">
-        <img className="my__avatar" src={avatarPlaceholder} alt="" />
-        <span className="my__name-row">
-          <span className="my__name text-heading-18-bold">{EXAMPLE.nickname}</span>
-          <RankBadge rank={EXAMPLE.rank} />
-        </span>
-        <Chevron icon={chevron20Icon} size={20} />
-      </button>
+      {state.hasError ? (
+        <div className="my__card my__error text-body-15-regular" role="alert">
+          <p>내 정보를 불러오지 못했어요</p>
+          <button type="button" className="my__retry text-label-14-medium" onClick={handleRetry}>
+            다시 시도
+          </button>
+        </div>
+      ) : (
+        <MyInfoCards info={state.info} />
+      )}
 
-      <div className="my__card my__wallet">
-        <img src={coinIcon} alt="" />
-        <p className="my__wallet-text">
-          <span className="my__wallet-label text-caption-12-regular">보유 짠돌주화</span>
-          <span className="text-heading-18-bold">{EXAMPLE.coins.toLocaleString('ko-KR')}개</span>
-        </p>
-      </div>
-
+      {/* TODO: 업적 API가 생기면 "받을 보상 1"(my__badge--reward), "승급 진행 중 2/3"(my__badge--promotion) 배지 표시 */}
       <button type="button" className="my__card my__achievements">
         <span className="text-heading-16-bold">업적</span>
-        <span className="my__badge my__badge--reward text-caption-11-medium">
-          받을 보상 {EXAMPLE.rewardCount}
-        </span>
-        <span className="my__badge my__badge--promotion text-caption-11-medium">
-          승급 진행 중 {EXAMPLE.promotion}
-        </span>
         <span className="my__see-all text-label-13-medium">
           전체보기
           <Chevron icon={chevron16Icon} size={16} />

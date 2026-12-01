@@ -1,5 +1,17 @@
 // 회원(마이페이지) 관련 API
-import { apiRequest } from './client.js'
+import { apiRequest, toImageUrl } from './client.js'
+
+// 내 정보 (7-1 마이)
+// 돌려주는 값: { nickname, imageUrl, rank, coins } (사진이 없으면 imageUrl 은 null)
+export async function getMyInfo() {
+  const data = await apiRequest('/api/v1/users/me')
+  return {
+    nickname: data?.nickname ?? '',
+    imageUrl: toImageUrl(data?.imageFileUrl),
+    rank: data?.jjandolRank,
+    coins: data?.jjandolCoin ?? 0,
+  }
+}
 
 // 회원가입: 소셜 로그인 후 신규 회원(isNewUser=true)이 닉네임·프로필 사진을 등록한다
 // - nickname: 필수

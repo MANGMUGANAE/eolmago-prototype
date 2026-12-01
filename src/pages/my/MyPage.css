@@ -44,6 +44,11 @@
   height: 56px;
 }
 
+.my__avatar--photo {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .my__name-row {
   flex: 1;
   min-width: 0;
@@ -77,7 +82,29 @@
   color: var(--gray-500);
 }
 
-/* ===== 업적 ===== */
+/* 불러오는 동안에도 카드 높이가 그대로이게 한 줄 높이를 지킴 */
+.my__coins {
+  min-height: 1.35em;
+}
+
+/* 내 정보 불러오기 실패 (피그마에 없어서 임의로 정함) */
+.my__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 18px;
+  color: var(--gray-500);
+}
+
+.my__retry {
+  padding: 8px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: 999px;
+  color: var(--gray-700);
+}
+
+/* ===== 업적 (배지는 API가 생기면 사용) ===== */
 
 .my__achievements {
   display: flex;
