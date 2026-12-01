@@ -1,0 +1,143 @@
+/* 내 글 삭제 확인 바텀시트 (관리자용 10-4 삭제 확인 모양) */
+
+.delete-sheet__dim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+
+.delete-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 41;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px; /* 앱 폭 (index.css 의 #root 와 같음) */
+  max-height: 90svh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 20px calc(34px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--white);
+  animation: delete-sheet-up 0.2s ease-out;
+}
+
+/* 화면이 낮아서 스크롤이 생겨도 안쪽이 눌려서 찌그러지지 않게 */
+.delete-sheet > * {
+  flex-shrink: 0;
+}
+
+@keyframes delete-sheet-up {
+  from {
+    transform: translate(-50%, 100%);
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}
+
+.delete-sheet__handle {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  margin-bottom: 20px;
+  border-radius: 3px;
+  background: var(--gray-300);
+}
+
+.delete-sheet__title {
+  color: var(--gray-900);
+}
+
+.delete-sheet__description {
+  margin: 6px 0 16px;
+  color: var(--gray-700);
+}
+
+/* ===== 지울 글 ===== */
+
+.delete-sheet__preview {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 12px;
+  border-radius: 14px;
+  background: var(--gray-50);
+}
+
+.delete-sheet__thumbnail {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--gray-100);
+}
+
+.delete-sheet__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.delete-sheet__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* 긴 상품명은 … 으로 줄임 */
+.delete-sheet__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gray-900);
+}
+
+.delete-sheet__price {
+  color: var(--gray-500);
+}
+
+.delete-sheet__error {
+  margin-top: 10px;
+  color: var(--red-500);
+}
+
+/* ===== 버튼 ===== */
+
+.delete-sheet__buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.delete-sheet__button {
+  flex: 1;
+  height: 54px;
+  border-radius: 14px;
+}
+
+.delete-sheet__button--cancel {
+  background: var(--gray-100);
+  color: var(--gray-700);
+}
+
+.delete-sheet__button--delete {
+  background: var(--red-500);
+  color: var(--white);
+}
+
+.delete-sheet__button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

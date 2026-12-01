@@ -56,6 +56,16 @@ export async function getDealPost(id) {
   return toHotdealDetail(id, data)
 }
 
+// 내 핫딜 글 삭제 (되돌릴 수 없음)
+// 이미 삭제된 글(404)은 지워진 것과 같으므로 성공으로 본다. 내 글이 아니면 403
+export async function deleteDealPost(id) {
+  try {
+    await apiRequest(`/api/v1/deal-posts/${id}`, { method: 'DELETE' })
+  } catch (error) {
+    if (error.status !== 404) throw error
+  }
+}
+
 // 도움돼요 / 별로예요 누르기 (reaction: 'LIKE' | 'DISLIKE')
 // 서버 규칙: 같은 버튼을 다시 누르면 취소(NONE), 다른 버튼을 누르면 그쪽으로 바뀜
 // 돌려주는 값: { myReaction: 'LIKE'|'DISLIKE'|'NONE', likeCount, dislikeCount } (누른 뒤 상태)

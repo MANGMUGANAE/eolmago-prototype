@@ -10,6 +10,7 @@ import RankBadge from '../../components/common/RankBadge.jsx'
 import Toast from '../../components/common/Toast.jsx'
 import CommentItem from '../../components/common/CommentItem.jsx'
 import MarketPriceSheet from '../../components/hotdeal/MarketPriceSheet.jsx'
+import DeletePostSheet from '../../components/hotdeal/DeletePostSheet.jsx'
 import MoreMenu from '../../components/hotdeal/MoreMenu.jsx'
 import ReportSheet from '../../components/hotdeal/ReportSheet.jsx'
 import chevronRight14Icon from '../../assets/icons/chevron-right-14.svg'
@@ -283,6 +284,19 @@ function HotdealDetailPage() {
   // 더보기 메뉴 (피그마 3-1)
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false)
   const closeMoreMenu = useCallback(() => setIsMoreMenuOpen(false), [])
+
+  // 내 글 삭제 확인 시트
+  const [isDeleteSheetOpen, setIsDeleteSheetOpen] = useState(false)
+  const closeDeleteSheet = useCallback(() => setIsDeleteSheetOpen(false), [])
+  const openDeleteSheet = () => {
+    closeMoreMenu()
+    setIsDeleteSheetOpen(true)
+  }
+  // 지운 글에 남아 있지 않게 이전 화면으로 (주소로 바로 들어왔으면 홈으로)
+  const handleDeleted = () => {
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate('/home', { replace: true })
+  }
 
   // 신고 바텀시트 (피그마 3-2 · 3-3)
   const [isReportSheetOpen, setIsReportSheetOpen] = useState(false)
@@ -579,13 +593,24 @@ function HotdealDetailPage() {
       </div>
 
       {/* ===== 더보기 메뉴 ===== */}
-      {/* TODO: 삭제 API 연결 (지우기 전에 확인 받기) */}
       {isMoreMenuOpen && (
         <MoreMenu
           isMine={deal.isMine}
           onReport={openReportSheet}
-          onDelete={closeMoreMenu}
+          onDelete={openDeleteSheet}
           onClose={closeMoreMenu}
+        />
+      )}
+
+      {/* ===== 내 글 삭제 확인 ===== */}
+      {isDeleteSheetOpen && (
+        <DeletePostSheet
+          dealId={deal.id}
+          title={deal.title}
+          price={deal.price}
+          imageUrl={deal.imageUrls[0]}
+          onDeleted={handleDeleted}
+          onClose={closeDeleteSheet}
         />
       )}
 
