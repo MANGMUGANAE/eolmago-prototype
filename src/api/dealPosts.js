@@ -173,6 +173,7 @@ function toHotdealDetail(id, data) {
     purchaseUrl: data.purchaseLink,
     likeCount: data.likeCount ?? 0,
     dislikeCount: data.dislikeCount ?? 0,
+    isMine: data.mine === true, // 내가 쓴 글인지
     // userInfo 안에 있지만 글쓴이가 아니라 '보고 있는 나'의 반응 (서버 명세)
     myReaction: author.reactionType ?? 'NONE',
     comments: (commentData.comments ?? []).map(toComment),

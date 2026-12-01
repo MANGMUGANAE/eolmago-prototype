@@ -119,9 +119,9 @@ src/
 | 2-7 알림 | `/notifications` | 완료 (홈 알림 종을 누르면 이동. 알림 API 연결, 최근 것부터 "오늘 / 이번 주 / 이전 알림"으로 묶음. 안 읽은 알림은 연한 초록 배경. 핫딜 글 알림은 누르면 상세로. "모두 읽음"은 읽음 처리 API가 없어 눌리지 않음. 홈 종의 빨간 점은 안 읽은 알림이 있을 때만) |
 | 4-1 핫딜 공유 | `/hotdeal/share` | 성공 흐름 완료: 글 작성 → 업로드 → 검증 3가지(4-3, 링크 → 광고글 → 신뢰도) → 서버가 `ACTIVE`라고 할 때만 완료(4-4). 한 주소 안에서 화면만 바뀜. 인터넷 끊김·서버 오류는 멈춘 검증부터 다시 시도(글을 또 올리지 않음). 검증에 떨어지면 단계별 보류 화면(4-3-1-F ~ 4-3-3-F, 확인을 누르면 홈으로). **남은 것: 4-4의 주화·등급·업적 숫자** |
 | 2-2 핫딜 상세 | `/hotdeal/:id` | 완료. 1단계(사진 넘겨보기·기본 정보·작성자), 2단계(본문·구매 링크·도움돼요/별로예요), 3단계(댓글·대댓글 목록), 4단계(하단 고정 바: 구매하러 가기·담기 ↔ 댓글 입력칸), 2-2-3 시세확인 바텀시트 완료. 상세·추천·댓글 작성·시세 API 연결됨. 불러오는 중·없는 글·실패(다시 시도) 표시. 담기는 바구니 API가 없어 버튼만 있음 |
-| 3-1 더보기 메뉴 | `/hotdeal/:id` 안 | 메뉴 모양·열고 닫기 완료 (`MoreMenu`). 신고하기는 3-2로 이어짐. 삭제는 서버 값이 없어 아직 (API 연결 대기 목록 참고) |
+| 3-1 더보기 메뉴 | `/hotdeal/:id` 안 | 내 글이면 삭제하기, 남의 글이면 신고하기 (`MoreMenu`, 서버의 `mine` 값으로 구분) |
 | 3-2 신고 사유 선택 · 3-3 기타 직접 작성 | `/hotdeal/:id` 안 | 완료 (`ReportSheet` 하나로 두 화면, 신고 API 연결) |
-| 2-2-2 신고 접수 토스트 | `/hotdeal/:id` 안 | 완료 (`Toast`, 3초 뒤 사라짐) |
+| 2-2-2 신고 접수 · 이미 신고한 핫딜 토스트 | `/hotdeal/:id` 안 | 완료 (`Toast`, 3초 뒤 사라짐. 서버의 `valid` 값으로 구분) |
 | 7-1 마이 | `/my` | 화면 완료 (탭 바 마이와 연결, 로그아웃 동작). 닉네임·사진·등급·주화는 내 정보 API 연결. 업적 배지는 API가 없어 숨김. 메뉴는 알림 설정만 연결됨 |
 | 7-4 알림 설정 | `/my/alerts` | 완료 (카테고리 켜고 끄기, 키워드 추가·지우기를 알림 설정 API에 연결. 누를 때마다 저장하고 서버 값을 다시 받아 표시). 푸시 스위치는 API가 없어 모양만 있고 눌리지 않음 |
 
@@ -160,9 +160,9 @@ src/
   - 조회수: 상세를 봐도 서버가 조회수를 올리지 않음 (명세). 언제 오르는지 백엔드 확인 필요
 
 - 3-1 더보기 메뉴
-  - 상세 응답에 내 글인지 알려 주는 값이 없어서 **지금은 내 글에도 "게시글 신고하기"가 나옴**. 값이 생기면 `MoreMenu`에 `isMine`을 넘길 것
-  - 삭제 API(`DELETE /api/v1/deal-posts/{id}`)는 있지만 위 값이 있어야 연결 가능. 지금은 누르면 메뉴만 닫힘
-  - 신고는 `POST /api/v1/report-posts` (`reports.js`의 `reportDealPost`). 사유를 글자 하나(`content`)로 받아서 고른 사유 문장을, 기타면 직접 쓴 글을 그대로 보냄. 중복 신고도 200이라 같은 안내가 나옴. 문장 그대로 보내도 되는지·최대 글자 수는 백엔드 확인 필요
+  - 내 글 여부는 상세 응답의 `mine` (2026-12-01 추가됨, 이름이 `isMine`이 아님). 화면에서는 `deal.isMine`으로 씀. 댓글에는 아직 없음
+  - 본인 글 신고를 서버도 막는지 백엔드 확인 필요 (화면에서는 내 글에 신고하기가 나오지 않음)
+  - 신고는 `POST /api/v1/report-posts` (`reports.js`의 `reportDealPost`). 사유를 글자 하나(`content`)로 받아서 고른 사유 문장을, 기타면 직접 쓴 글을 그대로 보냄. 중복 신고도 200이고 `valid: false`로 구분됨. 문장 그대로 보내도 되는지·최대 글자 수는 백엔드 확인 필요
 
 - 알림 설정 (7-4): 푸시 알림 켜기/끄기 API 없음. 켜진 모양은 피그마 그대로일 뿐 실제 상태가 아님
 - 마이 (7-1)
@@ -234,8 +234,8 @@ src/
   - `onClose`는 `useCallback`으로 감싸서 넘길 것 (바뀔 때마다 Esc 감지를 다시 걸지 않게)
 - `MoreMenu` (`components/hotdeal/`): `{isOpen && <MoreMenu isMine={false} onReport={…} onDelete={…} onClose={close} />}`
   - 핫딜 상세의 ⋯ 메뉴 (피그마 3-1). `isMine`이면 삭제하기, 아니면 신고하기. 어두운 배경·Esc·⋯로 닫힘 (`onClose`는 `useCallback`으로 감쌀 것)
-- `Toast` (`components/common/`): `{isOpen && <Toast message="…" onClose={close} />}` 하단 바 위에 3초 떴다 사라지는 안내 (`onClose`는 `useCallback`으로 감쌀 것)
-- `ReportSheet` (`components/hotdeal/`): `{isOpen && <ReportSheet dealId={id} onReported={…} onClose={close} />}` 신고 바텀시트 (피그마 3-2·3-3, `onClose`는 `useCallback`으로 감쌀 것)
+- `Toast` (`components/common/`): `{isOpen && <Toast message="…" onClose={close} />}` (`type="info"`면 회색 느낌표) 하단 바 위에 3초 떴다 사라지는 안내 (`onClose`는 `useCallback`으로 감쌀 것)
+- `ReportSheet` (`components/hotdeal/`): `{isOpen && <ReportSheet dealId={id} onReported={(isNew) => …} onClose={close} />}` 신고 바텀시트 (피그마 3-2·3-3, `onClose`는 `useCallback`으로 감쌀 것)
 - `ShareChecking`(4-3), `ShareDone`(4-4) (`components/hotdeal/`): `HotdealSharePage`에서만 사용
 - `CategorySheet` (`components/hotdeal/`): `{isOpen && <CategorySheet selectedId={id} onSelect={(category) => …} onClose={close} />}` (`onClose`는 `useCallback`으로 감쌀 것)
 - `CommentItem` (`components/common/`): `<CommentItem comment={comment} />`

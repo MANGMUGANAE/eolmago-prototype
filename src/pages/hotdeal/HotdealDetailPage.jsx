@@ -287,12 +287,13 @@ function HotdealDetailPage() {
   // 신고 바텀시트 (피그마 3-2 · 3-3)
   const [isReportSheetOpen, setIsReportSheetOpen] = useState(false)
   const closeReportSheet = useCallback(() => setIsReportSheetOpen(false), [])
-  // 신고 접수 안내 (피그마 2-2-2). 같은 화면에서 또 신고하면 숫자가 바뀌어 새로 뜸 (0이면 안 보임)
-  const [reportToastKey, setReportToastKey] = useState(0)
-  const closeReportToast = useCallback(() => setReportToastKey(0), [])
-  const handleReported = () => {
+  // 신고 결과 안내 (피그마 2-2-2 두 가지)
+  // key: 같은 화면에서 또 신고하면 숫자가 바뀌어 새로 뜸 / isNew: 새로 접수됐는지, 이미 신고한 글인지
+  const [reportToast, setReportToast] = useState(null) // { key, isNew } 또는 null(안 보임)
+  const closeReportToast = useCallback(() => setReportToast(null), [])
+  const handleReported = (isNew) => {
     closeReportSheet()
-    setReportToastKey((key) => key + 1)
+    setReportToast((prev) => ({ key: (prev?.key ?? 0) + 1, isNew }))
   }
   const openReportSheet = () => {
     closeMoreMenu()
@@ -578,19 +579,25 @@ function HotdealDetailPage() {
       </div>
 
       {/* ===== 더보기 메뉴 ===== */}
-      {/* TODO: 상세 응답에 내 글 여부가 생기면 isMine 을 넘기고 삭제 API 연결 (지우기 전에 확인 받기) */}
+      {/* TODO: 삭제 API 연결 (지우기 전에 확인 받기) */}
       {isMoreMenuOpen && (
-        <MoreMenu onReport={openReportSheet} onDelete={closeMoreMenu} onClose={closeMoreMenu} />
+        <MoreMenu
+          isMine={deal.isMine}
+          onReport={openReportSheet}
+          onDelete={closeMoreMenu}
+          onClose={closeMoreMenu}
+        />
       )}
 
       {/* ===== 신고 바텀시트 ===== */}
       {isReportSheetOpen && (
         <ReportSheet dealId={deal.id} onReported={handleReported} onClose={closeReportSheet} />
       )}
-      {reportToastKey > 0 && (
+      {reportToast && (
         <Toast
-          key={reportToastKey}
-          message="신고가 접수됐어요. 확인 후 조치할게요"
+          key={reportToast.key}
+          type={reportToast.isNew ? 'success' : 'info'}
+          message={reportToast.isNew ? '신고가 접수됐어요. 확인 후 조치할게요' : '이미 신고한 핫딜이에요'}
           onClose={closeReportToast}
         />
       )}

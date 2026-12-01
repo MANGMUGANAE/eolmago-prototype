@@ -1,6 +1,7 @@
 // 신고 바텀시트 (피그마 3-2 사유 선택 · 3-3 기타 직접 작성)
 // 사용 예) {isOpen && <ReportSheet dealId={3} onReported={…} onClose={…} />}
-// - 신고가 접수되면 onReported 를 부른다 (시트 닫기·접수 안내는 부르는 쪽에서)
+// - 성공하면 onReported(isNew) 를 부른다. isNew: 새로 접수됐으면 true, 이미 신고한 글이면 false
+//   (시트 닫기·안내는 부르는 쪽에서)
 // - "기타"를 고르면 직접 적는 칸이 나오고, 적어야 신고하기 버튼이 켜짐
 // - 어두운 배경을 누르거나 Esc 를 누르면 닫힘. onClose 는 useCallback 으로 감싸서 넘길 것
 import { useEffect, useRef, useState } from 'react'
@@ -67,8 +68,8 @@ function ReportSheet({ dealId, onReported, onClose }) {
     setIsSending(true)
     setNotice('')
     try {
-      await reportDealPost(dealId, content)
-      if (isMountedRef.current) onReported()
+      const isNew = await reportDealPost(dealId, content)
+      if (isMountedRef.current) onReported(isNew)
     } catch (error) {
       if (!isMountedRef.current) return
       if (error.status === 401) navigate('/login', { replace: true })
